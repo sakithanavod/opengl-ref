@@ -1,0 +1,3266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenGL Reference Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0d0f14;
+    --bg2: #12151c;
+    --bg3: #181c25;
+    --surface: #1c2030;
+    --surface2: #222638;
+    --border: #2a2f42;
+    --accent: #5c7cfa;
+    --accent2: #7c5cbf;
+    --accent3: #4ec9b0;
+    --accent4: #f0a84e;
+    --accent5: #e06c75;
+    --text: #d4d8e8;
+    --text2: #8892b0;
+    --text3: #5c6480;
+    --tip: #1a2a3a;
+    --tip-border: #3a8fd8;
+    --warn: #2a1f15;
+    --warn-border: #c87941;
+    --success: #152a1f;
+    --success-border: #3a8f5f;
+    --note: #1e1a2e;
+    --note-border: #7c5cbf;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.7;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--bg2);
+    border-right: 1px solid var(--border);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  #sidebar::-webkit-scrollbar { width: 4px; }
+  #sidebar::-webkit-scrollbar-track { background: transparent; }
+  #sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg3);
+  }
+
+  .sidebar-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sidebar-logo .gl-badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+
+  .sidebar-subtitle {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .search-wrap {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #search {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  #search:focus { border-color: var(--accent); }
+  #search::placeholder { color: var(--text3); }
+
+  .nav-section {
+    padding: 12px 0;
+  }
+
+  .nav-section-label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text3);
+    padding: 6px 20px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 20px;
+    color: var(--text2);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all .15s;
+    border-left: 2px solid transparent;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { color: var(--text); background: var(--surface); border-left-color: var(--border); }
+  .nav-item.active { color: var(--accent); background: rgba(92,124,250,.08); border-left-color: var(--accent); }
+  .nav-item .icon { font-size: 14px; width: 18px; text-align: center; opacity: 0.8; }
+
+  .nav-sub {
+    padding-left: 16px;
+  }
+
+  .nav-sub .nav-item {
+    font-size: 11.5px;
+    padding: 4px 20px 4px 16px;
+    color: var(--text3);
+  }
+  .nav-sub .nav-item:hover { color: var(--text2); }
+  .nav-sub .nav-item.active { color: var(--accent); }
+
+  /* ── MAIN ── */
+  #main {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  #main::-webkit-scrollbar { width: 6px; }
+  #main::-webkit-scrollbar-track { background: transparent; }
+  #main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  .content-wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 48px 48px 80px;
+  }
+
+  /* ── SECTIONS ── */
+  .chapter {
+    display: none;
+  }
+
+  .chapter.active {
+    display: block;
+  }
+
+  .chapter-hero {
+    margin-bottom: 40px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chapter-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+  }
+
+  .tag-core { background: rgba(92,124,250,.15); color: var(--accent); }
+  .tag-rendering { background: rgba(78,201,176,.15); color: var(--accent3); }
+  .tag-lighting { background: rgba(240,168,78,.15); color: var(--accent4); }
+  .tag-advanced { background: rgba(124,92,191,.15); color: var(--accent2); }
+  .tag-pbr { background: rgba(224,108,117,.15); color: var(--accent5); }
+
+  .chapter-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: #e8ecf8;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .chapter-desc {
+    color: var(--text2);
+    font-size: 15px;
+    max-width: 640px;
+    line-height: 1.6;
+  }
+
+  /* headings */
+  .chapter h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #c8d0e8;
+    margin: 40px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: -0.3px;
+  }
+
+  .chapter h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent3);
+    margin: 28px 0 10px;
+  }
+
+  .chapter h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    margin: 20px 0 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .chapter p { margin: 0 0 14px; line-height: 1.75; color: var(--text); }
+
+  .chapter ul, .chapter ol {
+    margin: 0 0 14px 20px;
+    color: var(--text);
+  }
+
+  .chapter li { margin: 4px 0; line-height: 1.65; }
+
+  .chapter strong { color: #e8ecf8; font-weight: 600; }
+  .chapter em { color: var(--accent4); font-style: normal; }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--surface);
+    color: var(--accent3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    overflow-x: auto;
+    margin: 0 0 18px;
+    position: relative;
+  }
+
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .pre-lang {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* notice boxes */
+  .notice {
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    border-left: 3px solid;
+    display: flex;
+    gap: 10px;
+  }
+
+  .notice-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+  .notice-primary { background: var(--tip); border-color: var(--tip-border); color: #b0cce0; }
+  .notice-warning { background: var(--warn); border-color: var(--warn-border); color: #d4b090; }
+  .notice-success { background: var(--success); border-color: var(--success-border); color: #90c4a8; }
+  .notice-note { background: var(--note); border-color: var(--note-border); color: #b8a8d0; }
+
+  /* tables */
+  .chapter table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0 18px;
+    font-size: 12.5px;
+  }
+
+  .chapter th {
+    background: var(--surface2);
+    color: var(--text2);
+    font-weight: 600;
+    padding: 9px 14px;
+    text-align: left;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .chapter td {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--bg3);
+    vertical-align: top;
+  }
+
+  .chapter tr:hover td { background: var(--surface); }
+
+  /* pipeline diagram */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 18px 0;
+  }
+
+  .pipeline-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    transition: background .15s;
+    cursor: default;
+  }
+
+  .pipeline-step:hover { background: var(--surface); }
+  .pipeline-step.programmable { border-color: var(--accent); background: rgba(92,124,250,.06); }
+  .pipeline-step.optional { border-color: var(--accent2); background: rgba(124,92,191,.06); }
+
+  .pipeline-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .pipeline-step.programmable .pipeline-num { background: var(--accent); color: white; }
+  .pipeline-step.optional .pipeline-num { background: var(--accent2); color: white; }
+
+  .pipeline-name {
+    font-weight: 600;
+    color: var(--text);
+    font-size: 13px;
+    width: 160px;
+    flex-shrink: 0;
+  }
+
+  .pipeline-desc { color: var(--text2); font-size: 12px; }
+
+  .pipeline-badge {
+    margin-left: auto;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  .badge-prog { background: rgba(92,124,250,.2); color: var(--accent); }
+  .badge-fixed { background: rgba(100,100,120,.2); color: var(--text3); }
+  .badge-opt { background: rgba(124,92,191,.2); color: var(--accent2); }
+
+  /* MVP flow */
+  .mvp-flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 18px 0;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .mvp-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 14px;
+    text-align: center;
+    min-width: 100px;
+    flex-shrink: 0;
+  }
+
+  .mvp-box-name { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 4px; }
+  .mvp-box-label { font-size: 12px; font-weight: 600; color: var(--text); }
+  .mvp-box.highlight { border-color: var(--accent); background: rgba(92,124,250,.08); }
+  .mvp-box.highlight .mvp-box-label { color: var(--accent); }
+
+  .mvp-arrow {
+    color: var(--text3);
+    font-size: 18px;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+
+  /* light types grid */
+  .light-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 18px 0;
+  }
+
+  .light-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    transition: border-color .2s;
+  }
+
+  .light-card:hover { border-color: var(--accent); }
+  .light-card-icon { font-size: 22px; margin-bottom: 8px; }
+  .light-card-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 6px; }
+  .light-card-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  /* coord spaces */
+  .spaces-flow {
+    display: flex;
+    align-items: stretch;
+    margin: 18px 0;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .space-box {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    padding: 12px 14px;
+    min-width: 110px;
+    flex-shrink: 0;
+  }
+
+  .space-box:first-child { border-radius: 6px 0 0 6px; }
+  .space-box:last-child { border-radius: 0 6px 6px 0; }
+
+  .space-matrix {
+    font-size: 10px;
+    color: var(--accent4);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .space-name { font-size: 11px; font-weight: 700; color: var(--text); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .space-sep {
+    display: flex;
+    align-items: center;
+    padding: 0 2px;
+    color: var(--accent);
+    font-size: 18px;
+    background: var(--bg3);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* uniform postfix table */
+  .postfix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 8px;
+    margin: 14px 0;
+  }
+
+  .postfix-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 8px 12px;
+  }
+
+  .postfix-code { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--accent); font-weight: 600; }
+  .postfix-desc { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* top nav breadcrumb */
+  .topbar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .breadcrumb { font-size: 12px; color: var(--text3); display: flex; align-items: center; gap: 6px; }
+  .breadcrumb span { color: var(--text2); }
+  .breadcrumb .sep { color: var(--border); }
+
+  .progress-bar {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .progress-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--border);
+    cursor: pointer;
+    transition: background .15s;
+  }
+
+  .progress-dot.done { background: var(--accent2); }
+  .progress-dot.current { background: var(--accent); width: 18px; border-radius: 3px; }
+
+  /* attenuation table */
+  .atten-table { font-size: 12px; }
+
+  /* section divider */
+  .section-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 32px 0;
+  }
+
+  /* GLSL keyword highlighting in code */
+  .kw { color: #569cd6; }
+  .ty { color: #4ec9b0; }
+  .fn { color: #dcdcaa; }
+  .cm { color: #6a9955; font-style: italic; }
+  .str { color: #ce9178; }
+  .num { color: #b5cea8; }
+
+  /* back to top */
+  .back-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text3);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 6px 0;
+    transition: color .15s;
+    border: none;
+    background: none;
+  }
+
+  .back-top:hover { color: var(--accent); }
+
+  /* responsive */
+  @media (max-width: 900px) {
+    #sidebar { display: none; }
+    .content-wrap { padding: 24px 20px 60px; }
+    .topbar { padding: 12px 20px; }
+    .light-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <span class="gl-badge">GL</span>
+      OpenGL Notes
+    </div>
+    <div class="sidebar-subtitle">Personal Reference Guide</div>
+  </div>
+
+  <div class="search-wrap">
+    <input id="search" type="text" placeholder="Search topics…" oninput="handleSearch(this.value)">
+  </div>
+
+  <div class="nav-section" id="nav-tree">
+    <div class="nav-section-label">Foundations</div>
+    <a class="nav-item active" onclick="showChapter('intro')" href="#">
+      <span class="icon">🔷</span> Introduction
+    </a>
+    <a class="nav-item" onclick="showChapter('window')" href="#">
+      <span class="icon">🪟</span> Creating a Window
+    </a>
+
+    <div class="nav-section-label" style="margin-top:8px">Core Pipeline</div>
+    <a class="nav-item" onclick="showChapter('triangle')" href="#">
+      <span class="icon">📐</span> Hello Triangle
+    </a>
+    <a class="nav-item" onclick="showChapter('shaders')" href="#">
+      <span class="icon">⚡</span> Shaders & GLSL
+    </a>
+    <a class="nav-item" onclick="showChapter('textures')" href="#">
+      <span class="icon">🖼️</span> Textures
+    </a>
+    <a class="nav-item" onclick="showChapter('transforms')" href="#">
+      <span class="icon">🔄</span> Transformations
+    </a>
+
+    <div class="nav-section-label" style="margin-top:8px">3D World</div>
+    <a class="nav-item" onclick="showChapter('coords')" href="#">
+      <span class="icon">📦</span> Coordinate Systems
+    </a>
+    <a class="nav-item" onclick="showChapter('camera')" href="#">
+      <span class="icon">📷</span> Camera
+    </a>
+
+    <div class="nav-section-label" style="margin-top:8px">Lighting</div>
+    <a class="nav-item" onclick="showChapter('lighting')" href="#">
+      <span class="icon">💡</span> Basic Lighting
+    </a>
+    <a class="nav-item" onclick="showChapter('materials')" href="#">
+      <span class="icon">🧱</span> Materials
+    </a>
+    <a class="nav-item" onclick="showChapter('lightmaps')" href="#">
+      <span class="icon">🗺️</span> Lighting Maps
+    </a>
+    <a class="nav-item" onclick="showChapter('casters')" href="#">
+      <span class="icon">🔦</span> Light Casters
+    </a>
+    <a class="nav-item" onclick="showChapter('multilights')" href="#">
+      <span class="icon">✨</span> Multiple Lights
+    </a>
+
+    <div class="nav-section-label" style="margin-top:8px">Assets</div>
+    <a class="nav-item" onclick="showChapter('models')" href="#">
+      <span class="icon">🏗️</span> Model Loading
+    </a>
+
+    <div class="nav-section-label" style="margin-top:8px">Advanced OpenGL</div>
+    <a class="nav-item" onclick="showChapter('depth')" href="#">
+      <span class="icon">📏</span> Depth Testing
+    </a>
+    <a class="nav-item" onclick="showChapter('stencil')" href="#">
+      <span class="icon">🔲</span> Stencil Testing
+    </a>
+    <a class="nav-item" onclick="showChapter('blending')" href="#">
+      <span class="icon">🌫️</span> Blending
+    </a>
+    <a class="nav-item" onclick="showChapter('culling')" href="#">
+      <span class="icon">🪄</span> Face Culling
+    </a>
+    <a class="nav-item" onclick="showChapter('framebuffers')" href="#">
+      <span class="icon">🖥️</span> Framebuffers
+    </a>
+    <a class="nav-item" onclick="showChapter('cubemaps')" href="#">
+      <span class="icon">🎲</span> Cubemaps
+    </a>
+    <a class="nav-item" onclick="showChapter('advdata')" href="#">
+      <span class="icon">📦</span> Advanced Data
+    </a>
+    <a class="nav-item" onclick="showChapter('advglsl')" href="#">
+      <span class="icon">⚡</span> Advanced GLSL
+    </a>
+    <a class="nav-item" onclick="showChapter('geomshader')" href="#">
+      <span class="icon">🔺</span> Geometry Shader
+    </a>
+    <a class="nav-item" onclick="showChapter('instancing')" href="#">
+      <span class="icon">⬡</span> Instancing
+    </a>
+    <a class="nav-item" onclick="showChapter('antialiasing')" href="#">
+      <span class="icon">🔆</span> Anti-Aliasing
+    </a>
+
+    <div class="nav-section-label" style="margin-top:8px">Advanced Lighting</div>
+    <a class="nav-item" onclick="showChapter('advlighting')" href="#">
+      <span class="icon">💡</span> Advanced Lighting
+    </a>
+    <a class="nav-item" onclick="showChapter('gamma')" href="#">
+      <span class="icon">🎛️</span> Gamma Correction
+    </a>
+    <a class="nav-item" onclick="showChapter('shadowmap')" href="#">
+      <span class="icon">🌑</span> Shadow Mapping
+    </a>
+    <a class="nav-item" onclick="showChapter('pointshadows')" href="#">
+      <span class="icon">💫</span> Point Shadows
+    </a>
+    <a class="nav-item" onclick="showChapter('normalmapping')" href="#">
+      <span class="icon">🗾</span> Normal Mapping
+    </a>
+    <a class="nav-item" onclick="showChapter('parallax')" href="#">
+      <span class="icon">🔭</span> Parallax Mapping
+    </a>
+    <a class="nav-item" onclick="showChapter('hdr')" href="#">
+      <span class="icon">☀️</span> HDR
+    </a>
+    <a class="nav-item" onclick="showChapter('bloom')" href="#">
+      <span class="icon">✨</span> Bloom
+    </a>
+    <a class="nav-item" onclick="showChapter('deferred')" href="#">
+      <span class="icon">🗂️</span> Deferred Shading
+    </a>
+    <a class="nav-item" onclick="showChapter('ssao')" href="#">
+      <span class="icon">🌒</span> SSAO
+    </a>
+
+    <div class="nav-section-label" style="margin-top:8px">PBR</div>
+    <a class="nav-item" onclick="showChapter('pbrtheory')" href="#">
+      <span class="icon">📐</span> PBR Theory
+    </a>
+    <a class="nav-item" onclick="showChapter('pbrlighting')" href="#">
+      <span class="icon">🔆</span> PBR Lighting
+    </a>
+    <a class="nav-item" onclick="showChapter('ibl')" href="#">
+      <span class="icon">🌐</span> IBL — Diffuse Irradiance
+    </a>
+    <a class="nav-item" onclick="showChapter('specularibl')" href="#">
+      <span class="icon">🪞</span> Specular IBL
+    </a>
+
+    <div class="nav-section-label" style="margin-top:8px">Quick Reference</div>
+    <a class="nav-item" onclick="showChapter('cheatsheet')" href="#">
+      <span class="icon">📋</span> Cheat Sheet
+    </a>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div id="main">
+  <div class="topbar">
+    <div class="breadcrumb">
+      <span>OpenGL</span>
+      <span class="sep">›</span>
+      <span id="breadcrumb-current">Introduction</span>
+    </div>
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <div class="content-wrap">
+
+    <!-- ═══════════════════ INTRO ═══════════════════ -->
+    <section class="chapter active" id="ch-intro">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-core">Chapter 0</span>
+        <h1 class="chapter-title">Introduction to OpenGL</h1>
+        <p class="chapter-desc">OpenGL is a cross-platform graphics API. It's a large state machine, operating as a collection of variables defining how rendering should behave.</p>
+      </div>
+
+      <h2>What is OpenGL?</h2>
+      <p>OpenGL is an API (Application Programming Interface) providing a set of functions for manipulating graphics and images. The actual OpenGL libraries are implemented by graphics card manufacturers — each GPU supports specific OpenGL versions.</p>
+
+      <div class="notice notice-primary"><span class="notice-icon">ℹ️</span><span>OpenGL is a <strong>specification</strong>, not an implementation. Manufacturers implement it for their specific hardware.</span></div>
+
+      <h2>Immediate Mode vs Core-Profile</h2>
+      <table>
+        <tr><th>Mode</th><th>Description</th><th>Status</th></tr>
+        <tr><td><strong>Immediate Mode</strong> (Fixed Function Pipeline)</td><td>Easy to use, most functionality hidden. Low developer control.</td><td>⚠️ Deprecated since 3.2</td></tr>
+        <tr><td><strong>Core-Profile</strong></td><td>Modern, explicit, efficient. Raises error if deprecated functions are used.</td><td>✅ Preferred</td></tr>
+      </table>
+
+      <h2>State Machine</h2>
+      <p>OpenGL is a large state machine — a collection of variables that define how it operates. This state is called the <strong>OpenGL context</strong>.</p>
+      <ul>
+        <li>States persist until explicitly changed</li>
+        <li>State changes affect <em>all subsequent</em> render calls</li>
+        <li>Use <code>glEnable</code> / <code>glDisable</code> to toggle features</li>
+        <li>Query current state with <code>glGet*</code> functions</li>
+      </ul>
+      <pre><code><span class="cm">// Example: Enable depth testing</span>
+<span class="fn">glEnable</span>(GL_DEPTH_TEST);
+
+<span class="cm">// Query state</span>
+<span class="kw">int</span> viewport[4];
+<span class="fn">glGetIntegerv</span>(GL_VIEWPORT, viewport);</code></pre>
+
+      <h2>Objects in OpenGL</h2>
+      <p>An OpenGL object is a collection of options representing a subset of OpenGL's state. Objects are always: created → bound → configured → unbound.</p>
+      <pre><code><span class="cm">// Standard OpenGL object workflow:</span>
+<span class="kw">unsigned int</span> objectId = 0;
+<span class="fn">glGenObject</span>(1, &objectId);               <span class="cm">// 1. Generate (get ID)</span>
+<span class="fn">glBindObject</span>(GL_TARGET, objectId);        <span class="cm">// 2. Bind to context target</span>
+<span class="fn">glSetObjectOption</span>(GL_TARGET, ...);        <span class="cm">// 3. Configure</span>
+<span class="fn">glBindObject</span>(GL_TARGET, 0);              <span class="cm">// 4. Unbind (set to 0)</span></code></pre>
+
+      <div class="notice notice-success"><span class="notice-icon">✅</span><span>You can create multiple objects, configure each differently, and switch between them by binding the desired one before a draw call.</span></div>
+
+      <h2>Extensions</h2>
+      <p>OpenGL supports extensions — features implemented in GPU drivers that don't require waiting for the OpenGL spec to update.</p>
+      <pre><code><span class="kw">if</span>(GL_ARB_extension_name) {
+    <span class="cm">// Use new extension feature</span>
+} <span class="kw">else</span> {
+    <span class="cm">// Fallback</span>
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════════ WINDOW ═══════════════════ -->
+    <section class="chapter" id="ch-window">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-core">Chapter 1</span>
+        <h1 class="chapter-title">Creating a Window</h1>
+        <p class="chapter-desc">Setting up GLFW for window/context creation and GLAD for loading OpenGL function pointers at runtime.</p>
+      </div>
+
+      <h2>GLFW & GLAD</h2>
+      <table>
+        <tr><th>Library</th><th>Purpose</th></tr>
+        <tr><td><strong>GLFW</strong></td><td>Creates the OS window, OpenGL context, handles input. Written in C, cross-platform.</td></tr>
+        <tr><td><strong>GLAD</strong></td><td>Loads OpenGL function pointers at <em>runtime</em> (since their locations aren't known at compile time).</td></tr>
+      </table>
+
+      <h2>Initialization</h2>
+      <pre><code><span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="cm">// Init GLFW</span>
+    <span class="fn">glfwInit</span>();
+    <span class="fn">glfwWindowHint</span>(GLFW_CONTEXT_VERSION_MAJOR, 3);
+    <span class="fn">glfwWindowHint</span>(GLFW_CONTEXT_VERSION_MINOR, 3);
+    <span class="fn">glfwWindowHint</span>(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
+
+    <span class="cm">// Create window</span>
+    GLFWwindow* window = <span class="fn">glfwCreateWindow</span>(800, 600, "LearnOpenGL", NULL, NULL);
+    <span class="kw">if</span> (window == NULL) { <span class="fn">glfwTerminate</span>(); <span class="kw">return</span> -1; }
+    <span class="fn">glfwMakeContextCurrent</span>(window);
+
+    <span class="cm">// Init GLAD</span>
+    <span class="kw">if</span> (!<span class="fn">gladLoadGLLoader</span>((GLADloadproc)<span class="fn">glfwGetProcAddress</span>)) <span class="kw">return</span> -1;
+
+    <span class="cm">// Set viewport</span>
+    <span class="fn">glViewport</span>(0, 0, 800, 600);
+}</code></pre>
+
+      <h2>Viewport & Resize Callback</h2>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>When the window is resized, the viewport must be updated or rendering will stretch/compress.</span></div>
+      <pre><code><span class="kw">void</span> <span class="fn">framebuffer_size_callback</span>(GLFWwindow* window, <span class="kw">int</span> width, <span class="kw">int</span> height) {
+    <span class="fn">glViewport</span>(0, 0, width, height);
+}
+<span class="fn">glfwSetFramebufferSizeCallback</span>(window, framebuffer_size_callback);</code></pre>
+
+      <h2>Render Loop</h2>
+      <pre><code><span class="kw">while</span>(!<span class="fn">glfwWindowShouldClose</span>(window)) {
+    <span class="fn">processInput</span>(window);                      <span class="cm">// Handle input</span>
+
+    <span class="fn">glClearColor</span>(0.2f, 0.3f, 0.3f, 1.0f);      <span class="cm">// Set clear color</span>
+    <span class="fn">glClear</span>(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    <span class="cm">// ... rendering commands ...</span>
+
+    <span class="fn">glfwSwapBuffers</span>(window);                   <span class="cm">// Swap front/back buffer</span>
+    <span class="fn">glfwPollEvents</span>();                          <span class="cm">// Poll events</span>
+}
+<span class="fn">glfwTerminate</span>();</code></pre>
+
+      <h2>Double Buffering</h2>
+      <table>
+        <tr><th>Buffer</th><th>Role</th></tr>
+        <tr><td><strong>Back Buffer</strong></td><td>Current frame is rendered here</td></tr>
+        <tr><td><strong>Front Buffer</strong></td><td>Currently displayed on screen</td></tr>
+      </table>
+      <p>Swapping is done by changing a pointer (not copying pixel data), making it very efficient. Prevents flickering artifacts from partial renders.</p>
+
+      <h2>Input Handling</h2>
+      <pre><code><span class="kw">void</span> <span class="fn">processInput</span>(GLFWwindow* window) {
+    <span class="kw">if</span>(<span class="fn">glfwGetKey</span>(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+        <span class="fn">glfwSetWindowShouldClose</span>(window, true);
+}</code></pre>
+
+      <h2>Buffer Clear Flags</h2>
+      <ul>
+        <li><code>GL_COLOR_BUFFER_BIT</code> — clears color buffer</li>
+        <li><code>GL_DEPTH_BUFFER_BIT</code> — clears depth buffer</li>
+        <li><code>GL_STENCIL_BUFFER_BIT</code> — clears stencil buffer</li>
+      </ul>
+    </section>
+
+    <!-- ═══════════════════ HELLO TRIANGLE ═══════════════════ -->
+    <section class="chapter" id="ch-triangle">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-rendering">Chapter 2</span>
+        <h1 class="chapter-title">Hello Triangle</h1>
+        <p class="chapter-desc">The graphics pipeline, VBOs, VAOs, EBOs, vertex & fragment shaders — everything needed to draw your first triangle.</p>
+      </div>
+
+      <h2>The Graphics Pipeline</h2>
+      <div class="pipeline">
+        <div class="pipeline-step programmable">
+          <div class="pipeline-num">1</div>
+          <div class="pipeline-name">Vertex Shader</div>
+          <div class="pipeline-desc">Transforms vertex positions from object space to clip space. Runs once per vertex.</div>
+          <span class="pipeline-badge badge-prog">Programmable</span>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-num">2</div>
+          <div class="pipeline-name">Primitive Assembly</div>
+          <div class="pipeline-desc">Connects vertices into primitives (triangles, lines, points).</div>
+          <span class="pipeline-badge badge-fixed">Fixed</span>
+        </div>
+        <div class="pipeline-step optional">
+          <div class="pipeline-num">3</div>
+          <div class="pipeline-name">Geometry Shader</div>
+          <div class="pipeline-desc">Operates on whole primitives. Can generate/discard geometry.</div>
+          <span class="pipeline-badge badge-opt">Optional</span>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-num">4</div>
+          <div class="pipeline-name">Clipping</div>
+          <div class="pipeline-desc">Discards geometry outside the view frustum.</div>
+          <span class="pipeline-badge badge-fixed">Fixed</span>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-num">5</div>
+          <div class="pipeline-name">Rasterization</div>
+          <div class="pipeline-desc">Converts primitives to fragments (pixel candidates). Interpolates vertex attributes.</div>
+          <span class="pipeline-badge badge-fixed">Fixed</span>
+        </div>
+        <div class="pipeline-step programmable">
+          <div class="pipeline-num">6</div>
+          <div class="pipeline-name">Fragment Shader</div>
+          <div class="pipeline-desc">Computes final color per fragment. Texture sampling, lighting, effects.</div>
+          <span class="pipeline-badge badge-prog">Programmable</span>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-num">7</div>
+          <div class="pipeline-name">Tests & Blending</div>
+          <div class="pipeline-desc">Depth test, stencil test, alpha blending. Decides which fragment writes to framebuffer.</div>
+          <span class="pipeline-badge badge-fixed">Fixed</span>
+        </div>
+      </div>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>In modern OpenGL, you <strong>must</strong> define at least a vertex shader and a fragment shader. There are no defaults.</span></div>
+
+      <h2>NDC — Normalized Device Coordinates</h2>
+      <p>OpenGL only processes vertices in the range <strong>[-1.0, 1.0]</strong> on all axes. Coordinates outside this range are clipped.</p>
+      <ul>
+        <li>X: −1 = left, +1 = right</li>
+        <li>Y: −1 = bottom, +1 = top</li>
+        <li>Z: −1 = near plane, +1 = far plane</li>
+      </ul>
+
+      <h2>Vertex Buffer Object (VBO)</h2>
+      <p>Stores vertex data in GPU memory. Sending data in bulk is far faster than per-vertex CPU calls.</p>
+      <pre><code><span class="kw">float</span> vertices[] = { -0.5f, -0.5f, 0.0f,  0.5f, -0.5f, 0.0f,  0.0f, 0.5f, 0.0f };
+
+<span class="kw">unsigned int</span> VBO;
+<span class="fn">glGenBuffers</span>(1, &VBO);
+<span class="fn">glBindBuffer</span>(GL_ARRAY_BUFFER, VBO);
+<span class="fn">glBufferData</span>(GL_ARRAY_BUFFER, <span class="kw">sizeof</span>(vertices), vertices, GL_STATIC_DRAW);</code></pre>
+
+      <table>
+        <tr><th>Usage Hint</th><th>Description</th></tr>
+        <tr><td><code>GL_STATIC_DRAW</code></td><td>Set once, used many times (e.g., static geometry)</td></tr>
+        <tr><td><code>GL_DYNAMIC_DRAW</code></td><td>Changed frequently, used many times (e.g., animated vertices)</td></tr>
+        <tr><td><code>GL_STREAM_DRAW</code></td><td>Set once, used a few times</td></tr>
+      </table>
+
+      <h2>Vertex Array Object (VAO)</h2>
+      <p>Stores the configuration of vertex attributes (how VBO data maps to shader inputs). Bind once, reuse forever.</p>
+      <pre><code><span class="kw">unsigned int</span> VAO;
+<span class="fn">glGenVertexArrays</span>(1, &VAO);
+<span class="fn">glBindVertexArray</span>(VAO);   <span class="cm">// All subsequent attribute config is stored here</span>
+
+<span class="cm">// Position attribute (location=0, 3 floats)</span>
+<span class="fn">glVertexAttribPointer</span>(0, 3, GL_FLOAT, GL_FALSE, 3 * <span class="kw">sizeof</span>(<span class="kw">float</span>), (void*)0);
+<span class="fn">glEnableVertexAttribArray</span>(0);
+
+<span class="fn">glBindVertexArray</span>(0); <span class="cm">// Unbind</span></code></pre>
+
+      <h3>glVertexAttribPointer Parameters</h3>
+      <table>
+        <tr><th>Param</th><th>Meaning</th></tr>
+        <tr><td><code>index</code></td><td>Attribute location in vertex shader (<code>layout(location=N)</code>)</td></tr>
+        <tr><td><code>size</code></td><td>Number of components (1–4). e.g., vec3 → 3</td></tr>
+        <tr><td><code>type</code></td><td><code>GL_FLOAT</code>, <code>GL_INT</code>, etc.</td></tr>
+        <tr><td><code>normalized</code></td><td><code>GL_TRUE</code> maps integers to [0,1] or [-1,1]</td></tr>
+        <tr><td><code>stride</code></td><td>Bytes between consecutive vertices. 0 = tightly packed.</td></tr>
+        <tr><td><code>offset</code></td><td>Byte offset to this attribute within the vertex. Use <code>offsetof(struct, field)</code>.</td></tr>
+      </table>
+
+      <h2>Element Buffer Object (EBO)</h2>
+      <p>Stores indices to allow vertex reuse. Avoids duplicating shared vertices (e.g., 4 vertices for a quad instead of 6).</p>
+      <pre><code><span class="kw">unsigned int</span> indices[] = { 0, 1, 3,  1, 2, 3 }; <span class="cm">// Two triangles</span>
+
+<span class="kw">unsigned int</span> EBO;
+<span class="fn">glGenBuffers</span>(1, &EBO);
+<span class="fn">glBindBuffer</span>(GL_ELEMENT_ARRAY_BUFFER, EBO);
+<span class="fn">glBufferData</span>(GL_ELEMENT_ARRAY_BUFFER, <span class="kw">sizeof</span>(indices), indices, GL_STATIC_DRAW);
+
+<span class="cm">// Draw with indices:</span>
+<span class="fn">glDrawElements</span>(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);</code></pre>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>The VAO stores the EBO binding. Unbind the VAO <em>before</em> unbinding the EBO, otherwise the VAO loses its EBO reference.</span></div>
+
+      <h2>Vertex & Fragment Shader</h2>
+      <pre><code><span class="cm">// Minimal vertex shader</span>
+#version 330 core
+layout (location = 0) <span class="kw">in</span> <span class="ty">vec3</span> aPos;
+<span class="kw">void</span> <span class="fn">main</span>() { gl_Position = <span class="ty">vec4</span>(aPos, 1.0); }
+
+<span class="cm">// Minimal fragment shader</span>
+#version 330 core
+<span class="kw">out</span> <span class="ty">vec4</span> FragColor;
+<span class="kw">void</span> <span class="fn">main</span>() { FragColor = <span class="ty">vec4</span>(1.0f, 0.5f, 0.2f, 1.0f); }</code></pre>
+
+      <h2>Shader Compilation & Linking</h2>
+      <pre><code><span class="kw">unsigned int</span> vertexShader = <span class="fn">glCreateShader</span>(GL_VERTEX_SHADER);
+<span class="fn">glShaderSource</span>(vertexShader, 1, &vertexShaderSource, NULL);
+<span class="fn">glCompileShader</span>(vertexShader);
+
+<span class="cm">// Check errors</span>
+GLint success;
+<span class="fn">glGetShaderiv</span>(vertexShader, GL_COMPILE_STATUS, &success);
+<span class="kw">if</span>(!success) { <span class="kw">char</span> log[512]; <span class="fn">glGetShaderInfoLog</span>(vertexShader, 512, NULL, log); }
+
+<span class="cm">// Link into program</span>
+<span class="kw">unsigned int</span> program = <span class="fn">glCreateProgram</span>();
+<span class="fn">glAttachShader</span>(program, vertexShader);
+<span class="fn">glAttachShader</span>(program, fragmentShader);
+<span class="fn">glLinkProgram</span>(program);
+<span class="fn">glUseProgram</span>(program);
+
+<span class="cm">// Clean up</span>
+<span class="fn">glDeleteShader</span>(vertexShader);
+<span class="fn">glDeleteShader</span>(fragmentShader);</code></pre>
+    </section>
+
+    <!-- ═══════════════════ SHADERS ═══════════════════ -->
+    <section class="chapter" id="ch-shaders">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-rendering">Chapter 3</span>
+        <h1 class="chapter-title">Shaders & GLSL</h1>
+        <p class="chapter-desc">GLSL is a C-like language for writing GPU programs. Covers types, vectors, uniforms, and data passing between shader stages.</p>
+      </div>
+
+      <h2>GLSL Shader Structure</h2>
+      <pre><code>#version 330 core
+<span class="kw">in</span>  <span class="ty">type</span> in_variable_name;     <span class="cm">// input from previous stage</span>
+<span class="kw">out</span> <span class="ty">type</span> out_variable_name;    <span class="cm">// output to next stage</span>
+<span class="kw">uniform</span> <span class="ty">type</span> uniform_name;     <span class="cm">// global, set from CPU</span>
+
+<span class="kw">void</span> <span class="fn">main</span>() { out_variable_name = ...; }</code></pre>
+
+      <h2>GLSL Data Types</h2>
+      <table>
+        <tr><th>Type</th><th>Description</th></tr>
+        <tr><td><code>vecN</code></td><td>N-component float vector (vec2, vec3, vec4)</td></tr>
+        <tr><td><code>bvecN</code></td><td>N-component boolean vector</td></tr>
+        <tr><td><code>ivecN</code></td><td>N-component integer vector</td></tr>
+        <tr><td><code>uvecN</code></td><td>N-component unsigned int vector</td></tr>
+        <tr><td><code>dvecN</code></td><td>N-component double vector</td></tr>
+        <tr><td><code>matN</code></td><td>NxN float matrix (mat2, mat3, mat4)</td></tr>
+        <tr><td><code>sampler2D</code></td><td>2D texture sampler (opaque type — only as uniform)</td></tr>
+      </table>
+
+      <h2>Swizzling</h2>
+      <p>Components can be accessed and rearranged using <code>.xyzw</code> or <code>.rgba</code> notation:</p>
+      <pre><code><span class="ty">vec2</span> v = <span class="ty">vec2</span>(0.5, 0.7);
+<span class="ty">vec4</span> expanded = <span class="ty">vec4</span>(v, 0.0, 0.0);        <span class="cm">// (0.5, 0.7, 0.0, 0.0)</span>
+<span class="ty">vec3</span> swizzled = expanded.zyw;             <span class="cm">// (0.0, 0.0, 0.7)</span>
+<span class="ty">vec4</span> other = expanded.xxxx;              <span class="cm">// (0.5, 0.5, 0.5, 0.5)</span></code></pre>
+
+      <h2>Passing Data Between Shaders</h2>
+      <p>Declare matching <code>out</code> / <code>in</code> variables by the same name and type. OpenGL links them when the program is linked.</p>
+      <pre><code><span class="cm">// Vertex shader output:</span>
+<span class="kw">out</span> <span class="ty">vec3</span> vertexColor;
+<span class="kw">void</span> <span class="fn">main</span>() { vertexColor = <span class="ty">vec3</span>(1.0, 0.5, 0.0); }
+
+<span class="cm">// Fragment shader input (same name, same type):</span>
+<span class="kw">in</span> <span class="ty">vec3</span> vertexColor;
+<span class="kw">void</span> <span class="fn">main</span>() { FragColor = <span class="ty">vec4</span>(vertexColor, 1.0); }</code></pre>
+
+      <div class="notice notice-success"><span class="notice-icon">✅</span><span><strong>Fragment Interpolation</strong>: OpenGL automatically interpolates <code>out</code> variables linearly across the triangle surface. 3 vertex colors → smooth gradient across thousands of fragments.</span></div>
+
+      <h2>Uniforms</h2>
+      <p>Uniforms are global variables set from the CPU side. They persist until explicitly changed.</p>
+      <pre><code><span class="cm">// In shader:</span>
+<span class="kw">uniform</span> <span class="ty">vec4</span> ourColor;
+
+<span class="cm">// From CPU:</span>
+<span class="kw">int</span> loc = <span class="fn">glGetUniformLocation</span>(shaderProgram, "ourColor");
+<span class="fn">glUseProgram</span>(shaderProgram);              <span class="cm">// Must use program first!</span>
+<span class="fn">glUniform4f</span>(loc, 0.0f, greenValue, 0.0f, 1.0f);</code></pre>
+
+      <h2>Uniform Type Postfixes</h2>
+      <div class="postfix-grid">
+        <div class="postfix-item"><div class="postfix-code">glUniform1f</div><div class="postfix-desc">1 float</div></div>
+        <div class="postfix-item"><div class="postfix-code">glUniform3f</div><div class="postfix-desc">3 floats</div></div>
+        <div class="postfix-item"><div class="postfix-code">glUniform4f</div><div class="postfix-desc">4 floats</div></div>
+        <div class="postfix-item"><div class="postfix-code">glUniform1i</div><div class="postfix-desc">1 int (texture units)</div></div>
+        <div class="postfix-item"><div class="postfix-code">glUniform1fv</div><div class="postfix-desc">float array</div></div>
+        <div class="postfix-item"><div class="postfix-code">glUniformMatrix4fv</div><div class="postfix-desc">4×4 float matrix</div></div>
+      </div>
+
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Declaring a uniform but never using it causes the GLSL compiler to silently remove it. <code>glGetUniformLocation</code> then returns -1 — a common source of frustrating bugs.</span></div>
+    </section>
+
+    <!-- ═══════════════════ TEXTURES ═══════════════════ -->
+    <section class="chapter" id="ch-textures">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-rendering">Chapter 4</span>
+        <h1 class="chapter-title">Textures</h1>
+        <p class="chapter-desc">Mapping 2D images onto geometry using texture coordinates, wrapping, filtering, and mipmaps.</p>
+      </div>
+
+      <h2>Texture Coordinates</h2>
+      <p>Texture coordinates range from <strong>(0,0)</strong> (bottom-left) to <strong>(1,1)</strong> (top-right). Each vertex gets a UV coordinate that is then interpolated across fragments.</p>
+      <pre><code><span class="kw">float</span> vertices[] = {
+    <span class="cm">// Position         // TexCoord</span>
+     0.5f,  0.5f, 0.0f,   1.0f, 1.0f,   <span class="cm">// top right</span>
+     0.5f, -0.5f, 0.0f,   1.0f, 0.0f,   <span class="cm">// bottom right</span>
+    -0.5f, -0.5f, 0.0f,   0.0f, 0.0f,   <span class="cm">// bottom left</span>
+    -0.5f,  0.5f, 0.0f,   0.0f, 1.0f    <span class="cm">// top left</span>
+};</code></pre>
+
+      <h2>Texture Wrapping</h2>
+      <table>
+        <tr><th>Mode</th><th>Behavior</th></tr>
+        <tr><td><code>GL_REPEAT</code></td><td>Tile the texture (default)</td></tr>
+        <tr><td><code>GL_MIRRORED_REPEAT</code></td><td>Tile but mirror on each repeat</td></tr>
+        <tr><td><code>GL_CLAMP_TO_EDGE</code></td><td>Stretch edge pixels</td></tr>
+        <tr><td><code>GL_CLAMP_TO_BORDER</code></td><td>Use a specified border color</td></tr>
+      </table>
+      <pre><code><span class="fn">glTexParameteri</span>(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+<span class="fn">glTexParameteri</span>(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);</code></pre>
+
+      <h2>Texture Filtering</h2>
+      <table>
+        <tr><th>Filter</th><th>Effect</th><th>Use Case</th></tr>
+        <tr><td><code>GL_NEAREST</code></td><td>Picks nearest texel — sharp, pixelated</td><td>Pixel art, retro</td></tr>
+        <tr><td><code>GL_LINEAR</code></td><td>Interpolates between texels — smooth</td><td>Most 3D cases</td></tr>
+      </table>
+      <pre><code><span class="fn">glTexParameteri</span>(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+<span class="fn">glTexParameteri</span>(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);</code></pre>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Mipmap filters (e.g., <code>GL_LINEAR_MIPMAP_LINEAR</code>) are only for <em>minification</em>. Using them for <code>MAG_FILTER</code> causes an OpenGL error.</span></div>
+
+      <h2>Mipmaps</h2>
+      <p>Pre-generated down-sampled versions of a texture (½, ¼, ⅛…). OpenGL selects the best level based on screen coverage, preventing aliasing on distant objects.</p>
+      <table>
+        <tr><th>Mipmap Filter</th><th>Description</th></tr>
+        <tr><td><code>GL_NEAREST_MIPMAP_NEAREST</code></td><td>Nearest mipmap level + nearest sampling</td></tr>
+        <tr><td><code>GL_LINEAR_MIPMAP_NEAREST</code></td><td>Nearest mipmap level + linear sampling</td></tr>
+        <tr><td><code>GL_NEAREST_MIPMAP_LINEAR</code></td><td>Blend between 2 levels + nearest sampling</td></tr>
+        <tr><td><code>GL_LINEAR_MIPMAP_LINEAR</code></td><td>Blend between 2 levels + linear sampling (trilinear)</td></tr>
+      </table>
+      <pre><code><span class="fn">glGenerateMipmap</span>(GL_TEXTURE_2D);  <span class="cm">// Auto-generate all mipmap levels</span></code></pre>
+
+      <h2>Loading & Creating a Texture</h2>
+      <pre><code><span class="cm">// stb_image.h setup (in one .cpp file):</span>
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
+<span class="cm">// Load image</span>
+<span class="fn">stbi_set_flip_vertically_on_load</span>(true);   <span class="cm">// OpenGL expects y=0 at bottom</span>
+<span class="kw">int</span> width, height, nrChannels;
+<span class="kw">unsigned char</span>* data = <span class="fn">stbi_load</span>("texture.jpg", &width, &height, &nrChannels, 0);
+
+<span class="cm">// Generate texture object</span>
+<span class="kw">unsigned int</span> texture;
+<span class="fn">glGenTextures</span>(1, &texture);
+<span class="fn">glBindTexture</span>(GL_TEXTURE_2D, texture);
+
+<span class="fn">glTexParameteri</span>(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+<span class="fn">glTexParameteri</span>(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+<span class="fn">glTexParameteri</span>(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+<span class="fn">glTexParameteri</span>(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+<span class="fn">glTexImage2D</span>(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+<span class="fn">glGenerateMipmap</span>(GL_TEXTURE_2D);
+<span class="fn">stbi_image_free</span>(data);</code></pre>
+
+      <h2>Texture Units (Multiple Textures)</h2>
+      <p>Activate a texture unit before binding to allow multiple textures in one shader. OpenGL supports at least 16 units (GL_TEXTURE0–GL_TEXTURE15).</p>
+      <pre><code><span class="fn">glActiveTexture</span>(GL_TEXTURE0);
+<span class="fn">glBindTexture</span>(GL_TEXTURE_2D, texture1);
+<span class="fn">glActiveTexture</span>(GL_TEXTURE1);
+<span class="fn">glBindTexture</span>(GL_TEXTURE_2D, texture2);
+
+<span class="cm">// Tell the shader which unit each sampler uses:</span>
+<span class="fn">glUniform1i</span>(<span class="fn">glGetUniformLocation</span>(program, "texture1"), 0);
+<span class="fn">glUniform1i</span>(<span class="fn">glGetUniformLocation</span>(program, "texture2"), 1);
+
+<span class="cm">// In fragment shader:</span>
+<span class="kw">uniform</span> <span class="ty">sampler2D</span> texture1;
+<span class="kw">uniform</span> <span class="ty">sampler2D</span> texture2;
+FragColor = <span class="fn">mix</span>(<span class="fn">texture</span>(texture1, TexCoord), <span class="fn">texture</span>(texture2, TexCoord), 0.2);</code></pre>
+    </section>
+
+    <!-- ═══════════════════ TRANSFORMATIONS ═══════════════════ -->
+    <section class="chapter" id="ch-transforms">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-rendering">Chapter 5</span>
+        <h1 class="chapter-title">Transformations</h1>
+        <p class="chapter-desc">Using GLM to build transformation matrices. Translation, rotation, scaling — and how GLM's column-major order works.</p>
+      </div>
+
+      <h2>GLM Quick Start</h2>
+      <p>GLM is a header-only math library for OpenGL. Mirrors GLSL math operations in C++.</p>
+      <pre><code>#include &lt;glm/glm.hpp&gt;
+#include &lt;glm/gtc/matrix_transform.hpp&gt;
+#include &lt;glm/gtc/type_ptr.hpp&gt;</code></pre>
+
+      <h2>Basic Transformations</h2>
+      <pre><code>glm::mat4 identity = glm::mat4(1.0f);            <span class="cm">// Identity matrix</span>
+
+<span class="cm">// Translation</span>
+glm::mat4 T = glm::translate(identity, glm::vec3(1.0f, 1.0f, 0.0f));
+
+<span class="cm">// Rotation (angle in radians, axis)</span>
+glm::mat4 R = glm::rotate(identity, glm::radians(45.0f), glm::vec3(0, 0, 1));
+
+<span class="cm">// Scale</span>
+glm::mat4 S = glm::scale(identity, glm::vec3(2.0f, 2.0f, 1.0f));</code></pre>
+
+      <h2>Matrix Multiplication Order</h2>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Read matrix multiplication <strong>right to left</strong>: <code>T * R * S</code> means: Scale first, then Rotate, then Translate.</span></div>
+      <div class="notice notice-primary"><span class="notice-icon">ℹ️</span><span>Always multiply <strong>matrix × vector</strong> (matrix on the left). <code>transform * vec4(aPos, 1.0)</code> is correct; <code>vec4 * transform</code> is wrong.</span></div>
+
+      <h2>Pivot-Centered Rotation</h2>
+      <p>GLM always rotates around the origin. To rotate around a local pivot point P:</p>
+      <pre><code>glm::vec3 pivot(3.0f, 2.0f, 0.0f);
+glm::mat4 T1 = glm::translate(identity, -pivot);    <span class="cm">// 1. Move pivot to origin</span>
+glm::mat4 R  = glm::rotate(identity, angle, axis);  <span class="cm">// 2. Rotate</span>
+glm::mat4 T2 = glm::translate(identity, pivot);     <span class="cm">// 3. Move back</span>
+glm::mat4 model = T2 * R * T1;                      <span class="cm">// Apply right-to-left</span></code></pre>
+
+      <h2>Passing Matrices to Shaders</h2>
+      <pre><code><span class="cm">// In vertex shader:</span>
+<span class="kw">uniform</span> mat4 transform;
+<span class="kw">void</span> main() { gl_Position = transform * vec4(aPos, 1.0); }
+
+<span class="cm">// From CPU:</span>
+glm::mat4 trans = glm::mat4(1.0f);
+trans = glm::rotate(trans, (float)glfwGetTime(), glm::vec3(0,0,1));
+
+<span class="kw">unsigned int</span> loc = glGetUniformLocation(shader, "transform");
+glUniformMatrix4fv(loc, 1, GL_FALSE, glm::value_ptr(trans));
+<span class="cm">// GL_FALSE: do NOT transpose (GLM is already column-major like OpenGL)</span></code></pre>
+    </section>
+
+    <!-- ═══════════════════ COORDINATE SYSTEMS ═══════════════════ -->
+    <section class="chapter" id="ch-coords">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-rendering">Chapter 6</span>
+        <h1 class="chapter-title">Coordinate Systems</h1>
+        <p class="chapter-desc">The transformation pipeline from local object space all the way to pixels on screen, and how Model-View-Projection works.</p>
+      </div>
+
+      <h2>Transformation Pipeline</h2>
+      <div class="spaces-flow">
+        <div class="space-box"><div class="space-name">Local</div><div class="space-matrix">Object Space</div></div>
+        <div class="space-sep">→</div>
+        <div class="space-box"><div class="space-name">World</div><div class="space-matrix">× Model</div></div>
+        <div class="space-sep">→</div>
+        <div class="space-box"><div class="space-name">View</div><div class="space-matrix">× View</div></div>
+        <div class="space-sep">→</div>
+        <div class="space-box"><div class="space-name">Clip</div><div class="space-matrix">× Projection</div></div>
+        <div class="space-sep">→</div>
+        <div class="space-box"><div class="space-name">NDC</div><div class="space-matrix">÷ w</div></div>
+        <div class="space-sep">→</div>
+        <div class="space-box"><div class="space-name">Screen</div><div class="space-matrix">glViewport</div></div>
+      </div>
+
+      <h2>Space Descriptions</h2>
+      <table>
+        <tr><th>Space</th><th>Matrix</th><th>Description</th></tr>
+        <tr><td><strong>Local Space</strong></td><td>—</td><td>Coordinates relative to object's own origin (e.g., from Blender)</td></tr>
+        <tr><td><strong>World Space</strong></td><td>Model Matrix</td><td>Object positioned in the global world</td></tr>
+        <tr><td><strong>View Space</strong></td><td>View Matrix</td><td>World seen from camera's perspective. Camera at (0,0,0) looking down -Z.</td></tr>
+        <tr><td><strong>Clip Space</strong></td><td>Projection Matrix</td><td>Coordinates in [-w, w]. Stuff outside is clipped. w manipulation creates perspective.</td></tr>
+        <tr><td><strong>NDC</strong></td><td>÷ w (auto)</td><td>Clip ÷ w → [-1,1] on all axes. Depth -1=near, +1=far.</td></tr>
+        <tr><td><strong>Screen Space</strong></td><td>glViewport</td><td>NDC mapped to actual pixel coordinates</td></tr>
+      </table>
+
+      <h2>MVP in Code</h2>
+      <pre><code>glm::mat4 model = glm::mat4(1.0f);
+model = glm::rotate(model, glm::radians(-55.0f), glm::vec3(1,0,0));
+
+glm::mat4 view = glm::mat4(1.0f);
+view = glm::translate(view, glm::vec3(0,0,-3.0f));  <span class="cm">// Move world back = camera forward</span>
+
+glm::mat4 projection = glm::perspective(glm::radians(45.0f),
+                            (float)SCR_WIDTH/SCR_HEIGHT, 0.1f, 100.0f);
+
+<span class="cm">// In vertex shader:</span>
+gl_Position = projection * view * model * vec4(aPos, 1.0);</code></pre>
+
+      <h2>Orthographic vs Perspective Projection</h2>
+      <table>
+        <tr><th>Projection</th><th>Frustum Shape</th><th>Perspective Effect</th><th>Use Case</th></tr>
+        <tr><td><strong>Orthographic</strong></td><td>Box/cube</td><td>None — parallel lines stay parallel</td><td>2D games, UI, CAD, blueprints</td></tr>
+        <tr><td><strong>Perspective</strong></td><td>Truncated pyramid (frustum)</td><td>Objects shrink with distance</td><td>3D games, realistic rendering</td></tr>
+      </table>
+      <pre><code><span class="cm">// Orthographic</span>
+glm::mat4 ortho = glm::ortho(left, right, bottom, top, near, far);
+
+<span class="cm">// Perspective</span>
+glm::mat4 persp = glm::perspective(glm::radians(fov), aspect, near, far);</code></pre>
+
+      <h2>Z-Buffer (Depth Buffer)</h2>
+      <p>OpenGL stores depth per-fragment. Depth testing discards fragments that are behind already-written geometry.</p>
+      <pre><code><span class="fn">glEnable</span>(GL_DEPTH_TEST);                           <span class="cm">// Enable depth testing</span>
+<span class="fn">glClear</span>(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); <span class="cm">// Clear depth each frame</span></code></pre>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Depth testing is <strong>disabled</strong> by default. Forgetting <code>glEnable(GL_DEPTH_TEST)</code> causes triangles to render in draw order, not depth order.</span></div>
+    </section>
+
+    <!-- ═══════════════════ CAMERA ═══════════════════ -->
+    <section class="chapter" id="ch-camera">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-rendering">Chapter 7</span>
+        <h1 class="chapter-title">Camera</h1>
+        <p class="chapter-desc">Building a fly camera using LookAt matrices, Euler angles for mouse-look, and delta time for consistent movement speed.</p>
+      </div>
+
+      <h2>Camera Concept</h2>
+      <p>OpenGL has no camera object. We simulate one by <strong>moving the entire world in the opposite direction</strong>. The view matrix encodes this transformation.</p>
+      <div class="notice notice-primary"><span class="notice-icon">ℹ️</span><span>Camera always stays at (0,0,0) in view space, looking down -Z. Moving the camera right = translating the world left.</span></div>
+
+      <h2>Building Camera Axes</h2>
+      <pre><code>glm::vec3 cameraPos = glm::vec3(0, 0, 3);
+glm::vec3 cameraTarget = glm::vec3(0, 0, 0);
+
+<span class="cm">// Forward (points AWAY from target — OpenGL's +Z goes toward viewer)</span>
+glm::vec3 forward = glm::normalize(cameraPos - cameraTarget);
+
+<span class="cm">// Right (cross product of world up and forward)</span>
+glm::vec3 worldUp = glm::vec3(0, 1, 0);
+glm::vec3 right = glm::normalize(glm::cross(worldUp, forward));
+
+<span class="cm">// Up (cross product of forward and right)</span>
+glm::vec3 up = glm::cross(forward, right);</code></pre>
+
+      <h2>glm::lookAt</h2>
+      <pre><code>glm::mat4 view = glm::lookAt(
+    cameraPos,              <span class="cm">// Camera position in world space</span>
+    cameraTarget,           <span class="cm">// Point to look at</span>
+    glm::vec3(0, 1, 0)      <span class="cm">// World up vector</span>
+);</code></pre>
+
+      <h2>WASD Movement</h2>
+      <pre><code>glm::vec3 cameraPos   = glm::vec3(0, 0, 3);
+glm::vec3 cameraFront = glm::vec3(0, 0, -1);
+glm::vec3 cameraUp    = glm::vec3(0, 1, 0);
+
+<span class="kw">void</span> processInput(GLFWwindow* window) {
+    float speed = 2.5f * deltaTime;
+    <span class="kw">if</span>(glfwGetKey(window, GLFW_KEY_W)) cameraPos += speed * cameraFront;
+    <span class="kw">if</span>(glfwGetKey(window, GLFW_KEY_S)) cameraPos -= speed * cameraFront;
+    <span class="kw">if</span>(glfwGetKey(window, GLFW_KEY_A))
+        cameraPos -= glm::normalize(glm::cross(cameraFront, cameraUp)) * speed;
+    <span class="kw">if</span>(glfwGetKey(window, GLFW_KEY_D))
+        cameraPos += glm::normalize(glm::cross(cameraFront, cameraUp)) * speed;
+}</code></pre>
+
+      <h2>Delta Time</h2>
+      <pre><code>float deltaTime = 0.0f, lastFrame = 0.0f;
+<span class="cm">// Each frame:</span>
+float currentFrame = glfwGetTime();
+deltaTime = currentFrame - lastFrame;
+lastFrame = currentFrame;</code></pre>
+      <div class="notice notice-success"><span class="notice-icon">✅</span><span>Multiplying velocity by <code>deltaTime</code> ensures camera speed is <em>frame-rate independent</em> — identical on all hardware.</span></div>
+
+      <h2>Mouse Look (Euler Angles)</h2>
+      <pre><code><span class="cm">// Mouse callback</span>
+float yaw = -90.0f;   <span class="cm">// -90 = default look along -Z</span>
+float pitch = 0.0f;
+float lastX = 400, lastY = 300;
+bool firstMouse = true;
+
+<span class="kw">void</span> mouse_callback(GLFWwindow* window, double xpos, double ypos) {
+    <span class="kw">if</span>(firstMouse) { lastX = xpos; lastY = ypos; firstMouse = false; }
+    float xOffset = (xpos - lastX) * 0.1f;
+    float yOffset = (lastY - ypos) * 0.1f;  <span class="cm">// y is flipped</span>
+    lastX = xpos; lastY = ypos;
+    yaw += xOffset; pitch += yOffset;
+    pitch = glm::clamp(pitch, -89.0f, 89.0f);  <span class="cm">// Prevent LookAt flip at 90°</span>
+
+    glm::vec3 dir;
+    dir.x = cos(glm::radians(yaw)) * cos(glm::radians(pitch));
+    dir.y = sin(glm::radians(pitch));
+    dir.z = sin(glm::radians(yaw)) * cos(glm::radians(pitch));
+    cameraFront = glm::normalize(dir);
+}</code></pre>
+
+      <h2>Scroll Zoom (FOV)</h2>
+      <pre><code>float fov = 45.0f;
+<span class="kw">void</span> scroll_callback(GLFWwindow* w, double xoff, double yoff) {
+    fov -= (float)yoff;
+    fov = glm::clamp(fov, 1.0f, 45.0f);
+}
+<span class="cm">// Register: glfwSetScrollCallback(window, scroll_callback);</span></code></pre>
+    </section>
+
+    <!-- ═══════════════════ LIGHTING ═══════════════════ -->
+    <section class="chapter" id="ch-lighting">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Chapter 8</span>
+        <h1 class="chapter-title">Basic Lighting</h1>
+        <p class="chapter-desc">Phong lighting model with ambient, diffuse, and specular components. Normal vectors, the normal matrix, and Phong vs Gouraud shading.</p>
+      </div>
+
+      <h2>How Colors Work</h2>
+      <p>An object's perceived color = light color × object's reflective color:</p>
+      <pre><code>glm::vec3 lightColor(1.0f, 1.0f, 1.0f);  <span class="cm">// white light</span>
+glm::vec3 toyColor(1.0f, 0.5f, 0.31f);   <span class="cm">// coral toy</span>
+glm::vec3 result = lightColor * toyColor; <span class="cm">// = coral (object absorbs what it can't reflect)</span></code></pre>
+
+      <h2>Phong Lighting Model</h2>
+      <p><strong>Phong = Ambient + Diffuse + Specular</strong></p>
+      <table>
+        <tr><th>Component</th><th>What It Simulates</th></tr>
+        <tr><td><strong>Ambient</strong></td><td>Indirect/scattered light. Ensures objects are never completely dark.</td></tr>
+        <tr><td><strong>Diffuse</strong></td><td>Direct light. Brightness proportional to angle between surface normal and light direction.</td></tr>
+        <tr><td><strong>Specular</strong></td><td>Shiny reflections. Depends on view direction and reflection angle. Color of the light, not the object.</td></tr>
+      </table>
+
+      <h2>Phong Fragment Shader</h2>
+      <pre><code>#version 330 core
+<span class="kw">in</span> <span class="ty">vec3</span> FragPos;   <span class="cm">// world-space fragment position</span>
+<span class="kw">in</span> <span class="ty">vec3</span> Normal;    <span class="cm">// interpolated normal</span>
+<span class="kw">uniform</span> <span class="ty">vec3</span> lightPos, viewPos, lightColor, objectColor;
+
+<span class="kw">void</span> <span class="fn">main</span>() {
+    <span class="cm">// Ambient</span>
+    <span class="ty">vec3</span> ambient = 0.1 * lightColor;
+
+    <span class="cm">// Diffuse</span>
+    <span class="ty">vec3</span> norm = <span class="fn">normalize</span>(Normal);
+    <span class="ty">vec3</span> lightDir = <span class="fn">normalize</span>(lightPos - FragPos);
+    <span class="ty">float</span> diff = <span class="fn">max</span>(<span class="fn">dot</span>(norm, lightDir), 0.0);
+    <span class="ty">vec3</span> diffuse = diff * lightColor;
+
+    <span class="cm">// Specular</span>
+    <span class="ty">vec3</span> viewDir = <span class="fn">normalize</span>(viewPos - FragPos);
+    <span class="ty">vec3</span> reflectDir = <span class="fn">reflect</span>(-lightDir, norm);
+    <span class="ty">float</span> spec = <span class="fn">pow</span>(<span class="fn">max</span>(<span class="fn">dot</span>(viewDir, reflectDir), 0.0), 32.0);
+    <span class="ty">vec3</span> specular = 0.5 * spec * lightColor;
+
+    FragColor = <span class="ty">vec4</span>((ambient + diffuse + specular) * objectColor, 1.0);
+}</code></pre>
+
+      <h2>Normal Matrix</h2>
+      <p>When the model matrix includes non-uniform scale, normals must be transformed with the <strong>Normal Matrix</strong> to stay perpendicular to surfaces.</p>
+      <pre><code><span class="cm">// In vertex shader:</span>
+Normal = mat3(transpose(inverse(model))) * aNormal;</code></pre>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Computing <code>inverse</code> in the shader is expensive. Pre-compute the normal matrix on the CPU and pass it as a uniform for production code.</span></div>
+
+      <h2>Gouraud vs Phong Shading</h2>
+      <table>
+        <tr><th>Model</th><th>Where Lighting Runs</th><th>Interpolated</th><th>Quality</th></tr>
+        <tr><td><strong>Gouraud</strong></td><td>Per vertex</td><td>Final color</td><td>Fast, can miss highlights</td></tr>
+        <tr><td><strong>Phong</strong></td><td>Per fragment</td><td>Surface normals</td><td>Smooth, correct highlights</td></tr>
+      </table>
+    </section>
+
+    <!-- ═══════════════════ MATERIALS ═══════════════════ -->
+    <section class="chapter" id="ch-materials">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Chapter 9</span>
+        <h1 class="chapter-title">Materials</h1>
+        <p class="chapter-desc">Per-object material structs in GLSL control how surfaces react to each Phong lighting component independently.</p>
+      </div>
+
+      <h2>Material Struct (GLSL)</h2>
+      <pre><code>struct Material {
+    vec3  ambient;     <span class="cm">// color reflected under ambient light</span>
+    vec3  diffuse;     <span class="cm">// color reflected under diffuse light</span>
+    vec3  specular;    <span class="cm">// specular highlight color</span>
+    float shininess;   <span class="cm">// 1=dull → 256+=mirror-like</span>
+};
+uniform Material material;</code></pre>
+
+      <h2>Light Struct (GLSL)</h2>
+      <pre><code>struct Light {
+    vec3 position;
+    vec3 ambient;    <span class="cm">// typically low, e.g., (0.2, 0.2, 0.2)</span>
+    vec3 diffuse;    <span class="cm">// main light color, e.g., (0.5, 0.5, 0.5)</span>
+    vec3 specular;   <span class="cm">// usually vec3(1.0)</span>
+};
+uniform Light light;</code></pre>
+
+      <h2>Material + Light Calculation</h2>
+      <pre><code>vec3 ambient  = light.ambient  * material.ambient;
+vec3 diffuse  = light.diffuse  * (diff * material.diffuse);
+vec3 specular = light.specular * (spec * material.specular);</code></pre>
+
+      <h2>Setting Uniforms for Structs</h2>
+      <p>GLSL structs have no special treatment for uniforms — prefix the struct name with a dot:</p>
+      <pre><code>shader.setVec3("material.ambient",  1.0f, 0.5f, 0.31f);
+shader.setVec3("material.diffuse",  1.0f, 0.5f, 0.31f);
+shader.setVec3("material.specular", 0.5f, 0.5f, 0.5f);
+shader.setFloat("material.shininess", 32.0f);
+
+shader.setVec3("light.ambient",  0.2f, 0.2f, 0.2f);
+shader.setVec3("light.diffuse",  0.5f, 0.5f, 0.5f);
+shader.setVec3("light.specular", 1.0f, 1.0f, 1.0f);</code></pre>
+
+      <h2>Typical Shininess Values</h2>
+      <table>
+        <tr><th>Material</th><th>Shininess</th></tr>
+        <tr><td>Matte/rough surface</td><td>1 – 8</td></tr>
+        <tr><td>Rubber / plastic</td><td>16 – 32</td></tr>
+        <tr><td>Metal / glossy</td><td>64 – 128</td></tr>
+        <tr><td>Mirror-like</td><td>256+</td></tr>
+      </table>
+
+      <h2>Dynamic Light Color</h2>
+      <pre><code>glm::vec3 lightColor;
+lightColor.x = sin(glfwGetTime() * 2.0f);
+lightColor.y = sin(glfwGetTime() * 0.7f);
+lightColor.z = sin(glfwGetTime() * 1.3f);
+glm::vec3 diffuse  = lightColor * glm::vec3(0.5f);
+glm::vec3 ambient  = diffuse    * glm::vec3(0.2f);</code></pre>
+    </section>
+
+    <!-- ═══════════════════ LIGHTING MAPS ═══════════════════ -->
+    <section class="chapter" id="ch-lightmaps">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Chapter 10</span>
+        <h1 class="chapter-title">Lighting Maps</h1>
+        <p class="chapter-desc">Use texture maps for diffuse and specular properties, enabling per-fragment material variation instead of per-object constants.</p>
+      </div>
+
+      <h2>What Are Lighting Maps?</h2>
+      <p>Instead of a single <code>vec3</code> for diffuse/specular, sample a texture at each fragment. This lets different parts of the same mesh have different material properties.</p>
+      <ul>
+        <li><strong>Diffuse map</strong>: The base color texture. Defines what color each spot reflects.</li>
+        <li><strong>Specular map</strong>: Grayscale. White = shiny, Black = matte. Controls highlight intensity per pixel.</li>
+        <li><strong>Normal map</strong> (advanced): Encodes surface detail without extra geometry.</li>
+      </ul>
+
+      <h2>Updated Material Struct</h2>
+      <pre><code>struct Material {
+    sampler2D diffuse;   <span class="cm">// replaces vec3 ambient + diffuse</span>
+    sampler2D specular;  <span class="cm">// replaces vec3 specular</span>
+    float     shininess;
+};
+uniform Material material;</code></pre>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span><code>sampler2D</code> is an <em>opaque type</em> — only declare as <code>uniform</code>. Never instantiate it as a local variable or function parameter.</span></div>
+
+      <h2>Using Lighting Maps in Fragment Shader</h2>
+      <pre><code>in vec2 TexCoords;
+
+vec3 diffuseColor = vec3(texture(material.diffuse,  TexCoords));
+vec3 ambient  = light.ambient  * diffuseColor;
+vec3 diffuse  = light.diffuse  * diff * diffuseColor;
+vec3 specular = light.specular * spec * vec3(texture(material.specular, TexCoords));
+
+FragColor = vec4(ambient + diffuse + specular, 1.0);</code></pre>
+
+      <h2>Binding Texture Maps</h2>
+      <pre><code>shader.setInt("material.diffuse",  0);
+shader.setInt("material.specular", 1);
+
+glActiveTexture(GL_TEXTURE0);
+glBindTexture(GL_TEXTURE_2D, diffuseMap);
+
+glActiveTexture(GL_TEXTURE1);
+glBindTexture(GL_TEXTURE_2D, specularMap);</code></pre>
+
+      <h2>Fragment in OpenGL (Quick Recap)</h2>
+      <p>A <strong>fragment</strong> is not a pixel — it's a <em>pixel candidate</em> with all data needed to compute final color. Multiple fragments can compete for the same pixel; the depth test decides which one wins.</p>
+    </section>
+
+    <!-- ═══════════════════ LIGHT CASTERS ═══════════════════ -->
+    <section class="chapter" id="ch-casters">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Chapter 11</span>
+        <h1 class="chapter-title">Light Casters</h1>
+        <p class="chapter-desc">Directional lights, point lights with attenuation, and spotlights (flashlights) with soft edges.</p>
+      </div>
+
+      <h2>Light Types Overview</h2>
+      <div class="light-grid">
+        <div class="light-card">
+          <div class="light-card-icon">☀️</div>
+          <div class="light-card-name">Directional</div>
+          <div class="light-card-desc">Infinitely far. Parallel rays. No position. Good for sun/sky. Direction only.</div>
+        </div>
+        <div class="light-card">
+          <div class="light-card-icon">💡</div>
+          <div class="light-card-name">Point Light</div>
+          <div class="light-card-desc">Emits in all directions from a point. Diminishes with distance (attenuation).</div>
+        </div>
+        <div class="light-card">
+          <div class="light-card-icon">🔦</div>
+          <div class="light-card-name">Spotlight</div>
+          <div class="light-card-desc">Cone-shaped beam with inner/outer cutoff angles. Soft edges via intensity interpolation.</div>
+        </div>
+      </div>
+
+      <h2>Directional Light</h2>
+      <pre><code>struct Light {
+    vec3 direction;     <span class="cm">// no position needed</span>
+    vec3 ambient, diffuse, specular;
+};
+<span class="cm">// In shader:</span>
+vec3 lightDir = normalize(-light.direction);  <span class="cm">// Negate: direction points FROM light</span></code></pre>
+
+      <h2>Point Light + Attenuation</h2>
+      <p>Attenuation formula: <strong>F = 1 / (Kc + Kl·d + Kq·d²)</strong></p>
+      <table>
+        <tr><th>Term</th><th>Role</th></tr>
+        <tr><td><code>Kc</code> (constant)</td><td>Usually 1.0. Prevents division issues at distance=0.</td></tr>
+        <tr><td><code>Kl</code> (linear)</td><td>Gradual linear falloff.</td></tr>
+        <tr><td><code>Kq</code> (quadratic)</td><td>Rapid falloff at larger distances.</td></tr>
+      </table>
+
+      <p><strong>Common value table:</strong></p>
+      <table class="atten-table">
+        <tr><th>Range</th><th>Kc</th><th>Kl</th><th>Kq</th></tr>
+        <tr><td>7</td><td>1.0</td><td>0.7</td><td>1.8</td></tr>
+        <tr><td>13</td><td>1.0</td><td>0.35</td><td>0.44</td></tr>
+        <tr><td>20</td><td>1.0</td><td>0.22</td><td>0.20</td></tr>
+        <tr><td>32</td><td>1.0</td><td>0.14</td><td>0.07</td></tr>
+        <tr><td>50</td><td>1.0</td><td>0.09</td><td>0.032</td></tr>
+        <tr><td>100</td><td>1.0</td><td>0.045</td><td>0.0075</td></tr>
+      </table>
+
+      <pre><code>float dist = length(light.position - FragPos);
+float attenuation = 1.0 / (light.constant + light.linear * dist +
+                           light.quadratic * (dist * dist));
+ambient  *= attenuation;
+diffuse  *= attenuation;
+specular *= attenuation;</code></pre>
+
+      <h2>Spotlight with Soft Edges</h2>
+      <pre><code>struct Light {
+    vec3  position, direction;
+    float cutOff;       <span class="cm">// inner cone (cos of angle)</span>
+    float outerCutOff;  <span class="cm">// outer cone (cos of angle)</span>
+    ...
+};
+
+<span class="cm">// Pass cosine values (avoid acos in shader):</span>
+shader.setFloat("light.cutOff",      glm::cos(glm::radians(12.5f)));
+shader.setFloat("light.outerCutOff", glm::cos(glm::radians(17.5f)));
+
+<span class="cm">// In shader:</span>
+float theta   = dot(lightDir, normalize(-light.direction));
+float epsilon = light.cutOff - light.outerCutOff;
+float intensity = clamp((theta - light.outerCutOff) / epsilon, 0.0, 1.0);
+diffuse  *= intensity;
+specular *= intensity;</code></pre>
+      <div class="notice notice-primary"><span class="notice-icon">ℹ️</span><span>Higher cosine = smaller angle = closer to spotlight center. So use <code>></code> not <code>&lt;</code> when comparing theta with cutoff.</span></div>
+    </section>
+
+    <!-- ═══════════════════ MULTIPLE LIGHTS ═══════════════════ -->
+    <section class="chapter" id="ch-multilights">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Chapter 12</span>
+        <h1 class="chapter-title">Multiple Lights</h1>
+        <p class="chapter-desc">Combining directional, point, and spotlights by accumulating each light's contribution into a single output color.</p>
+      </div>
+
+      <h2>Architecture</h2>
+      <p>Each light type gets its own GLSL function. The <code>main()</code> function accumulates contributions:</p>
+      <pre><code>vec3 result = CalcDirLight(dirLight, norm, viewDir);
+<span class="kw">for</span>(int i = 0; i < NR_POINT_LIGHTS; i++)
+    result += CalcPointLight(pointLights[i], norm, FragPos, viewDir);
+result += CalcSpotLight(spotLight, norm, FragPos, viewDir);
+FragColor = vec4(result, 1.0);</code></pre>
+
+      <h2>Directional Light Function</h2>
+      <pre><code>vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewDir) {
+    vec3 lightDir = normalize(-light.direction);
+    float diff = max(dot(normal, lightDir), 0.0);
+    vec3 reflectDir = reflect(-lightDir, normal);
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
+    vec3 ambient  = light.ambient  * vec3(texture(material.diffuse, TexCoords));
+    vec3 diffuse  = light.diffuse  * diff * vec3(texture(material.diffuse, TexCoords));
+    vec3 specular = light.specular * spec * vec3(texture(material.specular, TexCoords));
+    return ambient + diffuse + specular;
+}</code></pre>
+
+      <h2>Point Light Array</h2>
+      <pre><code>#define NR_POINT_LIGHTS 4
+uniform PointLight pointLights[NR_POINT_LIGHTS];
+
+<span class="cm">// Setting array uniforms:</span>
+shader.setFloat("pointLights[0].constant", 1.0f);
+shader.setVec3 ("pointLights[0].position", pos);</code></pre>
+
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Multiple light functions recalculate reflect vectors, textures, etc. Consider computing shared values once in <code>main()</code> and passing them in, for performance.</span></div>
+    </section>
+
+    <!-- ═══════════════════ MODEL LOADING ═══════════════════ -->
+    <section class="chapter" id="ch-models">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Chapter 13</span>
+        <h1 class="chapter-title">Model Loading</h1>
+        <p class="chapter-desc">Using Assimp to import 3D models, converting aiScene/aiMesh/aiFace into a Mesh class with VBO/EBO/VAO.</p>
+      </div>
+
+      <h2>Assimp Overview</h2>
+      <p>Assimp (Open Asset Import Library) loads dozens of model formats into a unified data structure.</p>
+      <table>
+        <tr><th>Assimp Object</th><th>Contents</th></tr>
+        <tr><td><code>aiScene</code></td><td>Root container. Holds all meshes, materials, and the root node.</td></tr>
+        <tr><td><code>aiNode</code></td><td>Tree node. Has a transform matrix + indices into <code>scene→mMeshes[]</code>.</td></tr>
+        <tr><td><code>aiMesh</code></td><td>Vertex positions, normals, UVs, faces, material index.</td></tr>
+        <tr><td><code>aiFace</code></td><td>Index list for one triangle (after <code>aiProcess_Triangulate</code>).</td></tr>
+        <tr><td><code>aiMaterial</code></td><td>Colors, texture paths (diffuse, specular, etc.).</td></tr>
+      </table>
+
+      <h2>Loading a Model</h2>
+      <pre><code>#include &lt;assimp/Importer.hpp&gt;
+#include &lt;assimp/scene.h&gt;
+#include &lt;assimp/postprocess.h&gt;
+
+Assimp::Importer importer;
+const aiScene* scene = importer.ReadFile(path,
+    aiProcess_Triangulate |   <span class="cm">// Force triangles</span>
+    aiProcess_FlipUVs     |   <span class="cm">// Flip Y for OpenGL</span>
+    aiProcess_GenNormals      <span class="cm">// Generate normals if missing</span>
+);
+<span class="kw">if</span>(!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
+    std::cerr << importer.GetErrorString(); return;
+}</code></pre>
+
+      <h2>Processing Nodes (Recursive)</h2>
+      <pre><code><span class="kw">void</span> processNode(aiNode* node, const aiScene* scene) {
+    <span class="kw">for</span>(unsigned i = 0; i < node->mNumMeshes; i++) {
+        aiMesh* mesh = scene->mMeshes[node->mMeshes[i]]; <span class="cm">// index → actual mesh</span>
+        meshes.push_back(processMesh(mesh, scene));
+    }
+    <span class="kw">for</span>(unsigned i = 0; i < node->mNumChildren; i++)
+        processNode(node->mChildren[i], scene);  <span class="cm">// recurse</span>
+}</code></pre>
+
+      <h2>Converting aiMesh → Mesh</h2>
+      <pre><code><span class="kw">for</span>(unsigned i = 0; i < mesh->mNumVertices; i++) {
+    Vertex v;
+    v.Position  = { mesh->mVertices[i].x, mesh->mVertices[i].y, mesh->mVertices[i].z };
+    v.Normal    = { mesh->mNormals[i].x,  mesh->mNormals[i].y,  mesh->mNormals[i].z  };
+    <span class="kw">if</span>(mesh->mTextureCoords[0])
+        v.TexCoords = { mesh->mTextureCoords[0][i].x, mesh->mTextureCoords[0][i].y };
+    vertices.push_back(v);
+}
+<span class="cm">// Indices</span>
+<span class="kw">for</span>(unsigned i = 0; i < mesh->mNumFaces; i++)
+    <span class="kw">for</span>(unsigned j = 0; j < mesh->mFaces[i].mNumIndices; j++)
+        indices.push_back(mesh->mFaces[i].mIndices[j]);</code></pre>
+
+      <h2>Mesh Class Structure</h2>
+      <pre><code>struct Vertex { glm::vec3 Position, Normal; glm::vec2 TexCoords; };
+struct Texture { unsigned id; std::string type, path; };
+
+<span class="kw">class</span> Mesh {
+public:
+    std::vector&lt;Vertex&gt; vertices;
+    std::vector&lt;unsigned&gt; indices;
+    std::vector&lt;Texture&gt; textures;
+
+    Mesh(vertices, indices, textures) { setupMesh(); }
+    void Draw(Shader& shader);
+private:
+    unsigned VAO, VBO, EBO;
+    void setupMesh();
+};</code></pre>
+
+      <h2>Texture Caching Optimization</h2>
+      <p>Many meshes share textures. Track loaded textures by path to avoid reloading:</p>
+      <pre><code><span class="kw">for</span>(auto& loaded : textures_loaded)
+    <span class="kw">if</span>(strcmp(loaded.path.c_str(), str.C_Str()) == 0)
+        { textures.push_back(loaded); skip = true; break; }
+<span class="kw">if</span>(!skip) { <span class="cm">/* load new texture, push to textures_loaded */</span> }</code></pre>
+
+      <h2>Texture Naming Convention</h2>
+      <p>In <code>Draw()</code>, textures are bound with a standardized naming convention so shaders know what each sampler represents:</p>
+      <pre><code>uniform sampler2D texture_diffuse1;
+uniform sampler2D texture_diffuse2;
+uniform sampler2D texture_specular1;</code></pre>
+    </section>
+
+    <!-- ═══════════════════ CHEAT SHEET ═══════════════════ -->
+    <section class="chapter" id="ch-cheatsheet">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Reference</span>
+        <h1 class="chapter-title">Quick Cheat Sheet</h1>
+        <p class="chapter-desc">Essential functions, patterns, and gotchas organized for fast lookup.</p>
+      </div>
+
+      <h2>Object Generation Pattern</h2>
+      <pre><code><span class="cm">// Always: generate → bind → configure → (use) → unbind</span>
+unsigned int obj; glGenXXX(1, &obj); glBindXXX(TARGET, obj); /* config */; glBindXXX(TARGET, 0);</code></pre>
+
+      <h2>VAO Setup Template</h2>
+      <pre><code>unsigned int VAO, VBO, EBO;
+glGenVertexArrays(1, &VAO); glGenBuffers(1, &VBO); glGenBuffers(1, &EBO);
+glBindVertexArray(VAO);
+  glBindBuffer(GL_ARRAY_BUFFER, VBO);
+  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void*)offset);
+  glEnableVertexAttribArray(0);
+glBindVertexArray(0); <span class="cm">// Unbind VAO BEFORE unbinding EBO!</span></code></pre>
+
+      <h2>Draw Calls</h2>
+      <pre><code>glDrawArrays(GL_TRIANGLES, 0, vertexCount);           <span class="cm">// No index buffer</span>
+glDrawElements(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, 0); <span class="cm">// With EBO</span></code></pre>
+
+      <h2>Common Gotchas</h2>
+      <table>
+        <tr><th>Symptom</th><th>Likely Cause</th></tr>
+        <tr><td>Nothing renders</td><td>Forgot <code>glUseProgram</code>, or VAO not bound, or EBO unbound from VAO</td></tr>
+        <tr><td>Depth fighting / z-fighting</td><td>Forgot <code>glEnable(GL_DEPTH_TEST)</code> or not clearing depth buffer</td></tr>
+        <tr><td>Texture upside down</td><td>Need <code>stbi_set_flip_vertically_on_load(true)</code></td></tr>
+        <tr><td>Uniform not updating</td><td>Must call <code>glUseProgram</code> before <code>glUniform*</code></td></tr>
+        <tr><td>Normal lighting wrong with scale</td><td>Use normal matrix: <code>mat3(transpose(inverse(model)))</code></td></tr>
+        <tr><td>Spotlight math reversed</td><td>Cosine comparison: higher cosine = smaller angle, use <code>></code></td></tr>
+        <tr><td>Camera jerk on first mouse move</td><td>Initialize <code>firstMouse = true</code> guard in callback</td></tr>
+        <tr><td>Sampler2D in struct broken</td><td>Opaque types must only be declared as <code>uniform</code></td></tr>
+      </table>
+
+      <h2>MVP Quick Reference</h2>
+      <pre><code><span class="cm">// Vertex shader:</span>
+gl_Position = projection * view * model * vec4(aPos, 1.0);
+<span class="cm">// Read RIGHT-TO-LEFT: local → world (model) → camera (view) → clip (projection)</span>
+
+<span class="cm">// GLM:</span>
+model      = glm::rotate(glm::mat4(1.0f), angle, axis);
+view       = glm::lookAt(cameraPos, cameraPos + cameraFront, cameraUp);
+projection = glm::perspective(glm::radians(fov), aspect, 0.1f, 100.0f);</code></pre>
+
+      <h2>Phong Shader Checklist</h2>
+      <ul>
+        <li>Pass <code>Normal</code> and <code>FragPos</code> from vertex → fragment shader</li>
+        <li>Compute <code>Normal = mat3(transpose(inverse(model))) * aNormal</code></li>
+        <li>Normalize all vectors before dot products</li>
+        <li>Clamp diffuse: <code>max(dot(norm, lightDir), 0.0)</code></li>
+        <li>Negate <code>lightDir</code> for <code>reflect()</code> — it expects light-to-fragment direction</li>
+        <li>Raise specular to shininess: <code>pow(spec, material.shininess)</code></li>
+      </ul>
+
+      <h2>Texture Setup Checklist</h2>
+      <ul>
+        <li>Set <code>stbi_set_flip_vertically_on_load(true)</code> before loading</li>
+        <li>Use <code>GL_RGBA</code> format for PNG files with alpha</li>
+        <li>Activate texture unit before binding: <code>glActiveTexture(GL_TEXTURE0 + N)</code></li>
+        <li>Set sampler uniform: <code>glUniform1i(loc, N)</code> where N is the texture unit</li>
+        <li>Call <code>glGenerateMipmap</code> after <code>glTexImage2D</code></li>
+      </ul>
+
+      <h2>Key glm Functions</h2>
+      <pre><code>glm::translate(mat, vec3)
+glm::rotate(mat, radians, axis)
+glm::scale(mat, vec3)
+glm::lookAt(eye, center, up)
+glm::perspective(fovRad, aspect, near, far)
+glm::ortho(left, right, bottom, top, near, far)
+glm::normalize(vec)
+glm::cross(a, b)
+glm::dot(a, b)
+glm::radians(degrees)
+glm::value_ptr(mat)     <span class="cm">// Get float* for glUniformMatrix4fv</span></code></pre>
+    </section>
+
+    <!-- ═══════════════════ DEPTH TESTING ═══════════════════ -->
+    <section class="chapter" id="ch-depth">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Depth Testing</h1>
+        <p class="chapter-desc">How OpenGL's depth buffer decides which fragments are visible. Depth functions, depth writing, and visualizing the depth buffer.</p>
+      </div>
+
+      <h2>How It Works</h2>
+      <p>When a fragment is about to be written to the framebuffer, OpenGL compares its depth value against whatever is already in the <strong>depth buffer</strong> at that pixel. If the test passes the fragment is written; otherwise it is discarded.</p>
+      <pre><code>glEnable(GL_DEPTH_TEST);
+<span class="cm">// Clear depth buffer each frame — ALWAYS pair with color clear</span>
+glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);</code></pre>
+
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Depth testing is <strong>disabled by default</strong>. Always enable it for 3D scenes or faces will draw in call order, not depth order.</span></div>
+
+      <h2>Depth Functions</h2>
+      <p>Control when a fragment <em>passes</em> the depth test with <code>glDepthFunc</code>:</p>
+      <table>
+        <tr><th>Function</th><th>Passes when fragment depth is…</th></tr>
+        <tr><td><code>GL_LESS</code></td><td>Less than stored value (default — closer wins)</td></tr>
+        <tr><td><code>GL_LEQUAL</code></td><td>Less than or equal</td></tr>
+        <tr><td><code>GL_EQUAL</code></td><td>Equal to stored value</td></tr>
+        <tr><td><code>GL_ALWAYS</code></td><td>Always passes (disables depth test effectively)</td></tr>
+        <tr><td><code>GL_NEVER</code></td><td>Never passes</td></tr>
+        <tr><td><code>GL_GREATER</code></td><td>Greater than stored value</td></tr>
+        <tr><td><code>GL_NOTEQUAL</code></td><td>Not equal to stored value</td></tr>
+        <tr><td><code>GL_GEQUAL</code></td><td>Greater than or equal</td></tr>
+      </table>
+      <pre><code>glDepthFunc(GL_LESS);  <span class="cm">// default</span></code></pre>
+
+      <h2>Depth Writing</h2>
+      <p>You can read depth values but prevent writing new ones — useful for transparent objects:</p>
+      <pre><code>glDepthMask(GL_FALSE);  <span class="cm">// disable writing to depth buffer</span>
+glDepthMask(GL_TRUE);   <span class="cm">// re-enable</span></code></pre>
+
+      <h2>Visualizing the Depth Buffer</h2>
+      <p>Raw depth values are non-linear (more precision near the camera). Linearizing reveals depth:</p>
+      <pre><code><span class="cm">// Fragment shader — visualize depth as grayscale</span>
+float near = 0.1, far = 100.0;
+float ndc   = gl_FragCoord.z * 2.0 - 1.0;
+float linear = (2.0 * near * far) / (far + near - ndc * (far - near));
+FragColor = vec4(vec3(linear / far), 1.0);</code></pre>
+
+      <h2>Z-Fighting</h2>
+      <p>When two surfaces share nearly identical depth values, the depth buffer's limited precision causes flickering as they alternate which one "wins".</p>
+      <ul>
+        <li>Increase <em>near plane</em> distance — more precision is concentrated near the camera</li>
+        <li>Use <code>glPolygonOffset</code> to add a small bias to one surface's depth</li>
+        <li>Avoid placing coplanar surfaces — keep geometry separate</li>
+      </ul>
+      <pre><code>glEnable(GL_POLYGON_OFFSET_FILL);
+glPolygonOffset(1.0f, 1.0f);  <span class="cm">// push depth slightly away</span></code></pre>
+    </section>
+
+    <!-- ═══════════════════ STENCIL TESTING ═══════════════════ -->
+    <section class="chapter" id="ch-stencil">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Stencil Testing</h1>
+        <p class="chapter-desc">Use a stencil buffer to mask regions of the screen. Classic use-case: object outlining.</p>
+      </div>
+
+      <h2>Overview</h2>
+      <p>The stencil buffer stores an 8-bit integer per pixel (0–255). You write values into it during a render pass, then use those values to allow or reject fragments in later passes.</p>
+      <pre><code>glEnable(GL_STENCIL_TEST);
+glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);</code></pre>
+
+      <h2>Key Functions</h2>
+      <pre><code><span class="cm">// What comparison to use (func, ref value, mask)</span>
+glStencilFunc(GL_EQUAL, 1, 0xFF);  <span class="cm">// pass if stencil == 1</span>
+
+<span class="cm">// What to do when stencil/depth tests pass or fail</span>
+<span class="cm">// (sfail, dpfail, dppass)</span>
+glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+
+<span class="cm">// Control which bits are written</span>
+glStencilMask(0xFF);   <span class="cm">// enable all bits for writing</span>
+glStencilMask(0x00);   <span class="cm">// disable writing (read-only)</span></code></pre>
+
+      <h2>glStencilOp Values</h2>
+      <table>
+        <tr><th>Value</th><th>Action</th></tr>
+        <tr><td><code>GL_KEEP</code></td><td>Keep current stencil value</td></tr>
+        <tr><td><code>GL_ZERO</code></td><td>Set stencil to 0</td></tr>
+        <tr><td><code>GL_REPLACE</code></td><td>Replace with ref value from glStencilFunc</td></tr>
+        <tr><td><code>GL_INCR</code></td><td>Increment (clamp at max)</td></tr>
+        <tr><td><code>GL_DECR</code></td><td>Decrement (clamp at 0)</td></tr>
+        <tr><td><code>GL_INVERT</code></td><td>Bitwise invert</td></tr>
+      </table>
+
+      <h2>Object Outlining (Classic Use Case)</h2>
+      <pre><code><span class="cm">// Pass 1 — Draw normal object, write 1 to stencil</span>
+glStencilFunc(GL_ALWAYS, 1, 0xFF);
+glStencilMask(0xFF);
+drawObject(normalShader);
+
+<span class="cm">// Pass 2 — Draw scaled-up object, only where stencil != 1</span>
+glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+glStencilMask(0x00);   <span class="cm">// don't write to stencil</span>
+glDisable(GL_DEPTH_TEST);
+drawObject(outlineShader);  <span class="cm">// solid color, slightly larger scale</span>
+
+<span class="cm">// Restore</span>
+glStencilMask(0xFF);
+glEnable(GL_DEPTH_TEST);</code></pre>
+    </section>
+
+    <!-- ═══════════════════ BLENDING ═══════════════════ -->
+    <section class="chapter" id="ch-blending">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Blending</h1>
+        <p class="chapter-desc">Transparency and alpha blending — how fragments combine with existing framebuffer values.</p>
+      </div>
+
+      <h2>Enable Blending</h2>
+      <pre><code>glEnable(GL_BLEND);
+glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);</code></pre>
+
+      <h2>Blend Equation</h2>
+      <p><strong>Result = (src_color × src_factor) + (dst_color × dst_factor)</strong></p>
+      <table>
+        <tr><th>Factor</th><th>Value</th></tr>
+        <tr><td><code>GL_ONE</code></td><td>1.0</td></tr>
+        <tr><td><code>GL_ZERO</code></td><td>0.0</td></tr>
+        <tr><td><code>GL_SRC_ALPHA</code></td><td>Fragment alpha (0=transparent, 1=opaque)</td></tr>
+        <tr><td><code>GL_ONE_MINUS_SRC_ALPHA</code></td><td>1 − fragment alpha</td></tr>
+        <tr><td><code>GL_DST_ALPHA</code></td><td>Framebuffer alpha</td></tr>
+        <tr><td><code>GL_SRC_COLOR</code></td><td>Fragment RGB</td></tr>
+      </table>
+
+      <h2>Alpha Discard (Fully Transparent Pixels)</h2>
+      <p>For textures with hard edges (grass, foliage) discard rather than blend:</p>
+      <pre><code><span class="cm">// Fragment shader</span>
+vec4 texColor = texture(tex, TexCoords);
+if(texColor.a < 0.1)
+    discard;  <span class="cm">// throw this fragment away entirely</span>
+FragColor = texColor;</code></pre>
+
+      <h2>Sorting Transparent Objects</h2>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Blending requires drawing transparent objects <strong>back-to-front</strong> (farthest first). OpenGL doesn't do this automatically — sort your draw calls by distance from camera.</span></div>
+      <pre><code><span class="cm">// Sort objects by distance from camera (descending — farthest first)</span>
+std::map&lt;float, glm::vec3&gt; sorted;
+for(auto& pos : transparentPositions) {
+    float dist = glm::length(camera.Position - pos);
+    sorted[dist] = pos;
+}
+for(auto it = sorted.rbegin(); it != sorted.rend(); ++it)
+    drawTransparentObject(it->second);</code></pre>
+
+      <h2>Render Order (Best Practice)</h2>
+      <ol>
+        <li>Draw all <strong>opaque</strong> objects first</li>
+        <li>Sort transparent objects back-to-front</li>
+        <li>Draw transparent objects with blending enabled</li>
+      </ol>
+    </section>
+
+    <!-- ═══════════════════ FACE CULLING ═══════════════════ -->
+    <section class="chapter" id="ch-culling">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Face Culling</h1>
+        <p class="chapter-desc">Discard back-facing triangles before rasterization to cut rendering work roughly in half.</p>
+      </div>
+
+      <h2>Winding Order</h2>
+      <p>OpenGL determines if a triangle faces the viewer by its vertex winding order on screen. <strong>Counter-clockwise (CCW)</strong> = front face by default.</p>
+      <pre><code>glEnable(GL_CULL_FACE);
+glCullFace(GL_BACK);         <span class="cm">// cull back faces (default)</span>
+glFrontFace(GL_CCW);         <span class="cm">// CCW = front (default)</span></code></pre>
+
+      <h2>Cull Face Options</h2>
+      <table>
+        <tr><th>Option</th><th>Effect</th></tr>
+        <tr><td><code>GL_BACK</code></td><td>Cull back-facing triangles (default, most common)</td></tr>
+        <tr><td><code>GL_FRONT</code></td><td>Cull front-facing triangles</td></tr>
+        <tr><td><code>GL_FRONT_AND_BACK</code></td><td>Cull both (only wireframe/points visible)</td></tr>
+      </table>
+
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Disable face culling for <em>transparent objects</em> — both sides of a glass plane should be visible.</span></div>
+      <div class="notice notice-success"><span class="notice-icon">✅</span><span>Face culling is essentially free performance — no geometry is processed for culled triangles. Always enable it for closed 3D meshes.</span></div>
+    </section>
+
+    <!-- ═══════════════════ FRAMEBUFFERS ═══════════════════ -->
+    <section class="chapter" id="ch-framebuffers">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Framebuffers</h1>
+        <p class="chapter-desc">Render to an off-screen texture instead of the screen. Enables post-processing effects like blur, edge detection, and HDR tone mapping.</p>
+      </div>
+
+      <h2>What Is a Framebuffer?</h2>
+      <p>A framebuffer combines a <strong>color attachment</strong>, optional <strong>depth attachment</strong>, and optional <strong>stencil attachment</strong>. The default framebuffer is what you see on screen. You can create your own for off-screen rendering.</p>
+
+      <h2>Creating a Framebuffer</h2>
+      <pre><code><span class="cm">// 1. Create and bind FBO</span>
+unsigned int FBO;
+glGenFramebuffers(1, &FBO);
+glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+
+<span class="cm">// 2. Create color attachment (texture)</span>
+unsigned int texColorBuffer;
+glGenTextures(1, &texColorBuffer);
+glBindTexture(GL_TEXTURE_2D, texColorBuffer);
+glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, SCR_W, SCR_H, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texColorBuffer, 0);
+
+<span class="cm">// 3. Create depth+stencil attachment (renderbuffer — faster, not samplable)</span>
+unsigned int RBO;
+glGenRenderbuffers(1, &RBO);
+glBindRenderbuffer(GL_RENDERBUFFER, RBO);
+glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, SCR_W, SCR_H);
+glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, RBO);
+
+<span class="cm">// 4. Check completeness</span>
+if(glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+    std::cerr &lt;&lt; "Framebuffer incomplete!\n";
+glBindFramebuffer(GL_FRAMEBUFFER, 0); <span class="cm">// unbind</span></code></pre>
+
+      <h2>Rendering to FBO (Post-Process Pattern)</h2>
+      <pre><code><span class="cm">// Pass 1: Render scene to FBO</span>
+glBindFramebuffer(GL_FRAMEBUFFER, FBO);
+glEnable(GL_DEPTH_TEST);
+glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+renderScene();
+
+<span class="cm">// Pass 2: Render FBO texture to screen quad with post-processing shader</span>
+glBindFramebuffer(GL_FRAMEBUFFER, 0);
+glDisable(GL_DEPTH_TEST);
+glClear(GL_COLOR_BUFFER_BIT);
+glBindTexture(GL_TEXTURE_2D, texColorBuffer);
+renderScreenQuad(postProcessShader);</code></pre>
+
+      <h2>Common Post-Processing Effects</h2>
+      <table>
+        <tr><th>Effect</th><th>Technique</th></tr>
+        <tr><td>Inversion</td><td><code>FragColor = vec4(vec3(1.0 - texture(tex, UV)), 1.0);</code></td></tr>
+        <tr><td>Grayscale</td><td><code>float avg = 0.2126*r + 0.7152*g + 0.0722*b;</code> (weighted)</td></tr>
+        <tr><td>Kernel Effects</td><td>Sample 3×3 neighborhood, multiply by kernel matrix (blur, sharpen, edge)</td></tr>
+        <tr><td>Blur</td><td>Average of surrounding texels (box blur) or Gaussian weights</td></tr>
+        <tr><td>Edge Detection</td><td>Sobel / Laplacian kernel convolution</td></tr>
+      </table>
+
+      <h2>Renderbuffer vs Texture Attachment</h2>
+      <table>
+        <tr><th></th><th>Texture</th><th>Renderbuffer</th></tr>
+        <tr><td>Sampleable in shader</td><td>✅ Yes</td><td>❌ No</td></tr>
+        <tr><td>Speed</td><td>Slightly slower</td><td>✅ Optimized</td></tr>
+        <tr><td>Use for</td><td>Color (post-processing)</td><td>Depth/Stencil</td></tr>
+      </table>
+    </section>
+
+    <!-- ═══════════════════ CUBEMAPS ═══════════════════ -->
+    <section class="chapter" id="ch-cubemaps">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Cubemaps</h1>
+        <p class="chapter-desc">Six textures forming a cube — used for skyboxes, environment reflections, and point-light shadow maps.</p>
+      </div>
+
+      <h2>What Is a Cubemap?</h2>
+      <p>A cubemap is a texture that contains 6 individual 2D textures — one for each face of a cube. Sampled using a <code>samplerCube</code> with a 3D direction vector.</p>
+      <pre><code>uniform samplerCube skybox;
+<span class="cm">// Sample using direction, not UV coords:</span>
+vec3 color = texture(skybox, texDir).rgb;</code></pre>
+
+      <h2>Loading a Cubemap</h2>
+      <pre><code>unsigned int cubemapTex;
+glGenTextures(1, &cubemapTex);
+glBindTexture(GL_TEXTURE_CUBE_MAP, cubemapTex);
+
+std::vector&lt;std::string&gt; faces = {
+    "right.jpg", "left.jpg", "top.jpg",
+    "bottom.jpg", "front.jpg", "back.jpg"
+};
+for(unsigned i = 0; i &lt; faces.size(); i++) {
+    auto* data = stbi_load(faces[i].c_str(), &w, &h, &ch, 0);
+    glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_RGB, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+    stbi_image_free(data);
+}
+glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);</code></pre>
+
+      <h2>Skybox Rendering</h2>
+      <p>Render a large cube around the scene. Trick: remove translation from the view matrix so the skybox never gets closer.</p>
+      <pre><code><span class="cm">// Strip translation — skybox always at infinity</span>
+glm::mat4 view = glm::mat4(glm::mat3(camera.GetViewMatrix()));
+
+<span class="cm">// Vertex shader — set depth to max (1.0)</span>
+gl_Position = (projection * view * vec4(aPos, 1.0)).xyww;  <span class="cm">// w == z trick</span></code></pre>
+      <pre><code><span class="cm">// Draw skybox LAST with depth func LEQUAL so it fills only empty pixels</span>
+glDepthFunc(GL_LEQUAL);
+renderSkybox();
+glDepthFunc(GL_LESS);</code></pre>
+
+      <h2>Environment Reflections</h2>
+      <pre><code><span class="cm">// Fragment shader — reflect view ray off surface normal</span>
+vec3 I = normalize(FragPos - cameraPos);
+vec3 R = reflect(I, normalize(Normal));
+FragColor = vec4(texture(skybox, R).rgb, 1.0);</code></pre>
+    </section>
+
+    <!-- ═══════════════════ ADVANCED DATA ═══════════════════ -->
+    <section class="chapter" id="ch-advdata">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Advanced Data</h1>
+        <p class="chapter-desc">Buffer sub-updates, buffer copying, uniform buffer objects (UBOs), and efficient GPU data management.</p>
+      </div>
+
+      <h2>Updating Buffer Subregions</h2>
+      <pre><code><span class="cm">// Allocate empty buffer first:</span>
+glBufferData(GL_ARRAY_BUFFER, size, NULL, GL_DYNAMIC_DRAW);
+
+<span class="cm">// Update a sub-region (offset, size, data):</span>
+glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);</code></pre>
+
+      <h2>Mapping Buffers</h2>
+      <p>Get a direct CPU pointer into GPU memory. Zero-copy update.</p>
+      <pre><code>void* ptr = glMapBuffer(GL_ARRAY_BUFFER, GL_WRITE_ONLY);
+memcpy(ptr, vertices, sizeof(vertices));
+glUnmapBuffer(GL_ARRAY_BUFFER);</code></pre>
+
+      <h2>Copying Between Buffers</h2>
+      <pre><code><span class="cm">// Copy from one buffer to another</span>
+glBindBuffer(GL_COPY_READ_BUFFER,  VBO1);
+glBindBuffer(GL_COPY_WRITE_BUFFER, VBO2);
+glCopyBufferSubData(GL_COPY_READ_BUFFER, GL_COPY_WRITE_BUFFER, 0, 0, sizeof(data));</code></pre>
+
+      <h2>Uniform Buffer Objects (UBO)</h2>
+      <p>Share uniform data across multiple shader programs without setting it separately in each. Ideal for matrices (MVP), lighting globals.</p>
+      <pre><code><span class="cm">// GLSL: declare a uniform block</span>
+layout (std140) uniform Matrices {
+    mat4 projection;
+    mat4 view;
+};
+
+<span class="cm">// C++: create UBO</span>
+unsigned int UBO;
+glGenBuffers(1, &UBO);
+glBindBuffer(GL_UNIFORM_BUFFER, UBO);
+glBufferData(GL_UNIFORM_BUFFER, 2 * sizeof(glm::mat4), NULL, GL_STATIC_DRAW);
+glBindBuffer(GL_UNIFORM_BUFFER, 0);
+
+<span class="cm">// Bind to binding point 0</span>
+glBindBufferBase(GL_UNIFORM_BUFFER, 0, UBO);
+
+<span class="cm">// Link shader block to binding point 0</span>
+unsigned int idx = glGetUniformBlockIndex(shader, "Matrices");
+glUniformBlockBinding(shader, idx, 0);
+
+<span class="cm">// Update data</span>
+glBindBuffer(GL_UNIFORM_BUFFER, UBO);
+glBufferSubData(GL_UNIFORM_BUFFER, 0,                sizeof(mat4), glm::value_ptr(proj));
+glBufferSubData(GL_UNIFORM_BUFFER, sizeof(glm::mat4), sizeof(mat4), glm::value_ptr(view));
+glBindBuffer(GL_UNIFORM_BUFFER, 0);</code></pre>
+      <div class="notice notice-success"><span class="notice-icon">✅</span><span>UBOs are perfect for camera matrices, lighting data, or any uniform that's the same across many shaders. Set once, used everywhere.</span></div>
+    </section>
+
+    <!-- ═══════════════════ ADVANCED GLSL ═══════════════════ -->
+    <section class="chapter" id="ch-advglsl">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Advanced GLSL</h1>
+        <p class="chapter-desc">Built-in variables, interface blocks, gl_FragCoord, early fragment tests, and useful GLSL tips.</p>
+      </div>
+
+      <h2>Built-in Vertex Shader Variables</h2>
+      <table>
+        <tr><th>Variable</th><th>Type</th><th>Description</th></tr>
+        <tr><td><code>gl_Position</code></td><td>vec4</td><td>Output clip-space position (required)</td></tr>
+        <tr><td><code>gl_PointSize</code></td><td>float</td><td>Size of point primitives in pixels</td></tr>
+        <tr><td><code>gl_VertexID</code></td><td>int</td><td>Index of current vertex</td></tr>
+      </table>
+
+      <h2>Built-in Fragment Shader Variables</h2>
+      <table>
+        <tr><th>Variable</th><th>Type</th><th>Description</th></tr>
+        <tr><td><code>gl_FragCoord</code></td><td>vec4</td><td>Fragment's window-space position (x, y, depth, 1/w)</td></tr>
+        <tr><td><code>gl_FrontFacing</code></td><td>bool</td><td>True if fragment is front-facing</td></tr>
+        <tr><td><code>gl_FragDepth</code></td><td>float</td><td>Override output depth value</td></tr>
+      </table>
+
+      <h2>Interface Blocks</h2>
+      <p>Group variables passed between shader stages in a named block — cleaner than many individual in/out declarations:</p>
+      <pre><code><span class="cm">// Vertex shader:</span>
+out VS_OUT {
+    vec2 TexCoords;
+    vec3 FragPos;
+    vec3 Normal;
+} vs_out;
+
+<span class="cm">// Fragment shader (block name must match):</span>
+in VS_OUT {
+    vec2 TexCoords;
+    vec3 FragPos;
+    vec3 Normal;
+} fs_in;</code></pre>
+
+      <h2>Early Fragment Test</h2>
+      <p>Hint to GPU to run depth/stencil tests <em>before</em> the fragment shader — saves processing discarded fragments:</p>
+      <pre><code>layout (early_fragment_tests) in;  <span class="cm">// top of fragment shader</span></code></pre>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Do not use early fragment tests if you write to <code>gl_FragDepth</code> — this would contradict the early test result.</span></div>
+
+      <h2>Useful GLSL Built-ins</h2>
+      <table>
+        <tr><th>Function</th><th>Description</th></tr>
+        <tr><td><code>mix(a, b, t)</code></td><td>Linear interpolation: a*(1-t) + b*t</td></tr>
+        <tr><td><code>clamp(x, lo, hi)</code></td><td>Clamp x to [lo, hi]</td></tr>
+        <tr><td><code>step(edge, x)</code></td><td>0 if x &lt; edge, 1 otherwise</td></tr>
+        <tr><td><code>smoothstep(lo, hi, x)</code></td><td>Smooth Hermite interpolation</td></tr>
+        <tr><td><code>fract(x)</code></td><td>Fractional part of x</td></tr>
+        <tr><td><code>dFdx / dFdy</code></td><td>Screen-space derivative of a value</td></tr>
+        <tr><td><code>discard</code></td><td>Throw away this fragment entirely</td></tr>
+      </table>
+    </section>
+
+    <!-- ═══════════════════ GEOMETRY SHADER ═══════════════════ -->
+    <section class="chapter" id="ch-geomshader">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Geometry Shader</h1>
+        <p class="chapter-desc">Optional pipeline stage between vertex and fragment shaders. Receives a whole primitive and can emit zero or more new primitives.</p>
+      </div>
+
+      <h2>Overview</h2>
+      <p>The geometry shader receives the output of the vertex shader for an entire primitive (e.g., all 3 vertices of a triangle) and can output a different number of primitives — useful for effects like normal visualization, shadow volumes, particle systems, and exploding geometry.</p>
+
+      <h2>Geometry Shader Structure</h2>
+      <pre><code>#version 330 core
+layout (triangles) in;                      <span class="cm">// input primitive type</span>
+layout (triangle_strip, max_vertices = 3) out; <span class="cm">// output type + max vertices</span>
+
+in VS_OUT { vec2 TexCoords; } gs_in[];       <span class="cm">// array — one per input vertex</span>
+out vec2 TexCoords;
+
+void main() {
+    for(int i = 0; i &lt; 3; i++) {
+        gl_Position = gl_in[i].gl_Position;
+        TexCoords = gs_in[i].TexCoords;
+        EmitVertex();
+    }
+    EndPrimitive();
+}</code></pre>
+
+      <h2>Input / Output Primitive Types</h2>
+      <table>
+        <tr><th>Input</th><th>Vertices</th></tr>
+        <tr><td><code>points</code></td><td>1</td></tr>
+        <tr><td><code>lines</code></td><td>2</td></tr>
+        <tr><td><code>triangles</code></td><td>3</td></tr>
+        <tr><td><code>lines_adjacency</code></td><td>4</td></tr>
+        <tr><td><code>triangles_adjacency</code></td><td>6</td></tr>
+      </table>
+      <table>
+        <tr><th>Output</th><th>Notes</th></tr>
+        <tr><td><code>points</code></td><td>Individual points</td></tr>
+        <tr><td><code>line_strip</code></td><td>Connected line segments</td></tr>
+        <tr><td><code>triangle_strip</code></td><td>Connected triangles (most common)</td></tr>
+      </table>
+
+      <h2>Normal Visualization Example</h2>
+      <pre><code><span class="cm">// Explode each triangle along its normal</span>
+vec4 explode(vec4 position, vec3 normal) {
+    float magnitude = 2.0;
+    vec3 dir = normalize(normal) * ((sin(time) + 1.0) / 2.0) * magnitude;
+    return position + vec4(dir, 0.0);
+}
+
+vec3 GetNormal() {
+    vec3 a = vec3(gl_in[0].gl_Position) - vec3(gl_in[1].gl_Position);
+    vec3 b = vec3(gl_in[2].gl_Position) - vec3(gl_in[1].gl_Position);
+    return normalize(cross(a, b));
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════════ INSTANCING ═══════════════════ -->
+    <section class="chapter" id="ch-instancing">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Instancing</h1>
+        <p class="chapter-desc">Render thousands of identical meshes in a single draw call by feeding per-instance data through a VBO attribute.</p>
+      </div>
+
+      <h2>The Problem</h2>
+      <p>Drawing 1000 objects with individual <code>glDrawArrays</code> calls creates 1000 CPU→GPU roundtrips. Each call has overhead. Instancing collapses all of them into <strong>one draw call</strong>.</p>
+
+      <h2>glDrawArraysInstanced / glDrawElementsInstanced</h2>
+      <pre><code>glDrawArraysInstanced(GL_TRIANGLES, 0, vertexCount, 1000);
+<span class="cm">// or with indices:</span>
+glDrawElementsInstanced(GL_TRIANGLES, indexCount, GL_UNSIGNED_INT, 0, 1000);</code></pre>
+
+      <h2>gl_InstanceID</h2>
+      <p>GLSL built-in: the index of the current instance (0, 1, 2 … N-1). Can be used to index into a uniform array:</p>
+      <pre><code>uniform mat4 instanceMatrices[100];
+void main() {
+    gl_Position = projection * view * instanceMatrices[gl_InstanceID] * vec4(aPos, 1.0);
+}</code></pre>
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Uniform arrays are limited in size (hardware-dependent, usually 256–1024 entries). For large counts use instanced vertex attributes instead.</span></div>
+
+      <h2>Instanced Vertex Attributes (Preferred)</h2>
+      <p>Store per-instance data (e.g., model matrices) in a <strong>separate VBO</strong> and tell OpenGL to advance it once per <em>instance</em> rather than once per vertex.</p>
+      <pre><code><span class="cm">// Fill instance VBO with model matrices</span>
+unsigned int instanceVBO;
+glGenBuffers(1, &instanceVBO);
+glBindBuffer(GL_ARRAY_BUFFER, instanceVBO);
+glBufferData(GL_ARRAY_BUFFER, 1000 * sizeof(glm::mat4), &modelMatrices[0], GL_STATIC_DRAW);
+
+<span class="cm">// mat4 = 4 × vec4 — needs 4 attribute slots (e.g., 3,4,5,6)</span>
+for(unsigned i = 0; i &lt; 4; i++) {
+    glVertexAttribPointer(3 + i, 4, GL_FLOAT, GL_FALSE, sizeof(glm::mat4),
+                         (void*)(i * sizeof(glm::vec4)));
+    glEnableVertexAttribArray(3 + i);
+    glVertexAttribDivisor(3 + i, 1);  <span class="cm">// advance once per INSTANCE</span>
+}
+<span class="cm">// divisor 0 (default) = once per vertex; divisor 1 = once per instance</span></code></pre>
+
+      <pre><code><span class="cm">// Vertex shader:</span>
+layout (location = 0) in vec3 aPos;
+layout (location = 3) in mat4 instanceMatrix;  <span class="cm">// occupies locations 3-6</span>
+void main() {
+    gl_Position = projection * view * instanceMatrix * vec4(aPos, 1.0);
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════════ ANTI-ALIASING ═══════════════════ -->
+    <section class="chapter" id="ch-antialiasing">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-advanced">Advanced OpenGL</span>
+        <h1 class="chapter-title">Anti-Aliasing</h1>
+        <p class="chapter-desc">MSAA and off-screen multisampled framebuffers to reduce jagged triangle edges.</p>
+      </div>
+
+      <h2>Why Aliasing Happens</h2>
+      <p>Triangle edges fall between pixel centers. A pixel is either fully covered or not — creating a staircase effect. Anti-aliasing determines <em>partial</em> coverage.</p>
+
+      <h2>MSAA (Multisample Anti-Aliasing)</h2>
+      <p>Each pixel stores multiple <em>sub-samples</em>. Coverage is averaged — edge pixels blend between object and background color. Quality scales with sample count (2×, 4×, 8×).</p>
+      <pre><code><span class="cm">// Enable MSAA in GLFW (before window creation)</span>
+glfwWindowHint(GLFW_SAMPLES, 4);
+glEnable(GL_MULTISAMPLE);  <span class="cm">// usually enabled by default</span></code></pre>
+
+      <h2>Off-Screen MSAA Framebuffer</h2>
+      <p>For post-processing you need a multisampled FBO. After rendering, <strong>blit</strong> to a regular FBO before sampling it as a texture.</p>
+      <pre><code><span class="cm">// Create multisampled color attachment</span>
+glBindTexture(GL_TEXTURE_2D_MULTISAMPLE, texMSAA);
+glTexImage2DMultisample(GL_TEXTURE_2D_MULTISAMPLE, 4, GL_RGB, W, H, GL_TRUE);
+glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D_MULTISAMPLE, texMSAA, 0);
+
+<span class="cm">// After rendering — resolve MSAA by blitting to normal FBO</span>
+glBindFramebuffer(GL_READ_FRAMEBUFFER, msaaFBO);
+glBindFramebuffer(GL_DRAW_FRAMEBUFFER, regularFBO);
+glBlitFramebuffer(0, 0, W, H, 0, 0, W, H, GL_COLOR_BUFFER_BIT, GL_NEAREST);</code></pre>
+
+      <h2>Other AA Techniques</h2>
+      <table>
+        <tr><th>Technique</th><th>Description</th></tr>
+        <tr><td><strong>SSAA</strong> (Supersampling)</td><td>Render at 2× resolution, downsample. Best quality, most expensive.</td></tr>
+        <tr><td><strong>MSAA</strong></td><td>Multiple samples per pixel, only at edges. Good quality, moderate cost.</td></tr>
+        <tr><td><strong>FXAA</strong></td><td>Post-process edge blur. Fast, slight blurriness.</td></tr>
+        <tr><td><strong>TAA</strong></td><td>Temporal accumulation across frames. Modern games standard.</td></tr>
+      </table>
+    </section>
+
+    <!-- ═══════════════════ ADVANCED LIGHTING ═══════════════════ -->
+    <section class="chapter" id="ch-advlighting">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Advanced Lighting</span>
+        <h1 class="chapter-title">Advanced Lighting</h1>
+        <p class="chapter-desc">Blinn-Phong shading — fixing the specular cut-off artifact of the original Phong model at large angles.</p>
+      </div>
+
+      <h2>The Phong Problem</h2>
+      <p>In Phong shading, when the view-to-reflect angle exceeds 90°, <code>dot(viewDir, reflectDir)</code> becomes negative and specular drops to 0 abruptly — creating a visible cut-off line on shiny surfaces viewed at shallow angles.</p>
+
+      <h2>Blinn-Phong Fix</h2>
+      <p>Instead of the reflect vector, use the <strong>halfway vector</strong> — the vector halfway between the light direction and the view direction. The angle between the halfway vector and the normal is always less than 90° when the surface is lit.</p>
+      <pre><code><span class="cm">// Phong (original):</span>
+vec3 reflectDir = reflect(-lightDir, norm);
+float spec = pow(max(dot(viewDir, reflectDir), 0.0), shininess);
+
+<span class="cm">// Blinn-Phong (improved):</span>
+vec3 halfwayDir = normalize(lightDir + viewDir);
+float spec = pow(max(dot(norm, halfwayDir), 0.0), shininess);</code></pre>
+
+      <div class="notice notice-primary"><span class="notice-icon">ℹ️</span><span>Blinn-Phong requires a <em>higher shininess</em> value (roughly 2–4×) to match the visual appearance of Phong, because the halfway angle is smaller than the reflection angle.</span></div>
+
+      <h2>Phong vs Blinn-Phong Comparison</h2>
+      <table>
+        <tr><th>Property</th><th>Phong</th><th>Blinn-Phong</th></tr>
+        <tr><td>Angle used</td><td>View ↔ Reflect</td><td>Normal ↔ Halfway</td></tr>
+        <tr><td>Cut-off artifact</td><td>Yes (visible at grazing angles)</td><td>No</td></tr>
+        <tr><td>Performance</td><td>Similar</td><td>Similar</td></tr>
+        <tr><td>Realism</td><td>Good</td><td>Better</td></tr>
+        <tr><td>Standard in OpenGL</td><td>Historical</td><td>✅ Preferred</td></tr>
+      </table>
+    </section>
+
+    <!-- ═══════════════════ GAMMA CORRECTION ═══════════════════ -->
+    <section class="chapter" id="ch-gamma">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Advanced Lighting</span>
+        <h1 class="chapter-title">Gamma Correction</h1>
+        <p class="chapter-desc">Accounting for non-linear monitor brightness so lighting math stays in linear light space.</p>
+      </div>
+
+      <h2>The Problem</h2>
+      <p>Monitors don't display colors linearly — they apply a gamma curve (~2.2). Texture artists create images that look correct on screen, meaning they're stored in <strong>sRGB space</strong> (gamma-encoded). If you do lighting math in sRGB space, light combinations are too bright and colors are wrong.</p>
+
+      <h2>Correct Workflow</h2>
+      <ol>
+        <li>Convert sRGB textures to <strong>linear space</strong> before lighting calculations</li>
+        <li>Do all lighting math in <strong>linear space</strong></li>
+        <li>Apply <strong>gamma correction</strong> before outputting to framebuffer</li>
+      </ol>
+
+      <h2>Method 1 — Manual in Fragment Shader</h2>
+      <pre><code><span class="cm">// Convert sRGB texture to linear:</span>
+vec3 color = pow(texture(tex, UV).rgb, vec3(2.2));  <span class="cm">// decode gamma</span>
+
+<span class="cm">// ... do all lighting in linear space ...</span>
+
+<span class="cm">// Gamma-encode the final output:</span>
+FragColor = vec4(pow(result, vec3(1.0/2.2)), 1.0);</code></pre>
+
+      <h2>Method 2 — sRGB Framebuffer (Preferred)</h2>
+      <pre><code>glEnable(GL_FRAMEBUFFER_SRGB);  <span class="cm">// OpenGL auto-applies gamma correction on output</span></code></pre>
+      <pre><code><span class="cm">// Load sRGB textures using sRGB internal format (auto-converts to linear when sampled):</span>
+glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+<span class="cm">// Use GL_SRGB_ALPHA for RGBA textures</span></code></pre>
+
+      <div class="notice notice-warning"><span class="notice-icon">⚠️</span><span>Non-color textures (normal maps, specular maps, roughness maps) should <strong>NOT</strong> be loaded as sRGB. Only diffuse/albedo textures are gamma-encoded by artists.</span></div>
+    </section>
+
+    <!-- ═══════════════════ SHADOW MAPPING ═══════════════════ -->
+    <section class="chapter" id="ch-shadowmap">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Advanced Lighting</span>
+        <h1 class="chapter-title">Shadow Mapping</h1>
+        <p class="chapter-desc">Two-pass technique: render a depth map from the light's perspective, then compare fragment depth to determine shadowing.</p>
+      </div>
+
+      <h2>The Algorithm</h2>
+      <ol>
+        <li><strong>Depth Pass</strong>: render the scene from the light's viewpoint into a depth texture (shadow map)</li>
+        <li><strong>Lighting Pass</strong>: for each fragment, transform to light space, compare its depth to the shadow map</li>
+      </ol>
+
+      <h2>Pass 1 — Render Depth Map</h2>
+      <pre><code><span class="cm">// Create depth FBO + texture</span>
+unsigned int depthMapFBO, depthMap;
+glGenFramebuffers(1, &depthMapFBO);
+glGenTextures(1, &depthMap);
+glBindTexture(GL_TEXTURE_2D, depthMap);
+glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT, SHADOW_W, SHADOW_H, 0,
+             GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+float borderColor[] = {1,1,1,1};
+glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor);
+glBindFramebuffer(GL_FRAMEBUFFER, depthMapFBO);
+glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depthMap, 0);
+glDrawBuffer(GL_NONE); glReadBuffer(GL_NONE); <span class="cm">// no color output needed</span>
+glBindFramebuffer(GL_FRAMEBUFFER, 0);</code></pre>
+      <pre><code><span class="cm">// Light-space transform (orthographic for directional light)</span>
+glm::mat4 lightProj  = glm::ortho(-10.f,10.f,-10.f,10.f, 1.f,50.f);
+glm::mat4 lightView  = glm::lookAt(lightPos, vec3(0), vec3(0,1,0));
+glm::mat4 lightSpace = lightProj * lightView;</code></pre>
+
+      <h2>Pass 2 — Use Shadow Map in Fragment Shader</h2>
+      <pre><code>float ShadowCalc(vec4 fragPosLightSpace) {
+    vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w; <span class="cm">// perspective divide</span>
+    projCoords = projCoords * 0.5 + 0.5;                          <span class="cm">// [-1,1] → [0,1]</span>
+    float closestDepth = texture(shadowMap, projCoords.xy).r;
+    float currentDepth = projCoords.z;
+    float bias = max(0.05 * (1.0 - dot(normal, lightDir)), 0.005); <span class="cm">// shadow acne fix</span>
+    return (currentDepth - bias) > closestDepth ? 1.0 : 0.0;      <span class="cm">// 1 = in shadow</span>
+}</code></pre>
+
+      <h2>PCF — Soft Shadows</h2>
+      <pre><code><span class="cm">// Average shadow from a 3x3 neighbourhood (PCF)</span>
+float shadow = 0.0;
+vec2 texelSize = 1.0 / textureSize(shadowMap, 0);
+for(int x = -1; x &lt;= 1; x++)
+    for(int y = -1; y &lt;= 1; y++) {
+        float pcfDepth = texture(shadowMap, projCoords.xy + vec2(x,y)*texelSize).r;
+        shadow += (currentDepth - bias) > pcfDepth ? 1.0 : 0.0;
+    }
+shadow /= 9.0;</code></pre>
+
+      <h2>Shadow Acne Fix</h2>
+      <p>A depth bias prevents self-shadowing artifacts caused by limited shadow map resolution:</p>
+      <pre><code>float bias = max(0.05 * (1.0 - dot(normalize(Normal), normalize(lightDir))), 0.005);</code></pre>
+    </section>
+
+    <!-- ═══════════════════ POINT SHADOWS ═══════════════════ -->
+    <section class="chapter" id="ch-pointshadows">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Advanced Lighting</span>
+        <h1 class="chapter-title">Point Shadows</h1>
+        <p class="chapter-desc">Omnidirectional shadow maps using a depth cubemap — renders depth from all 6 directions around a point light.</p>
+      </div>
+
+      <h2>Cubemap Depth Texture</h2>
+      <pre><code>unsigned int depthCubemap;
+glGenTextures(1, &depthCubemap);
+glBindTexture(GL_TEXTURE_CUBE_MAP, depthCubemap);
+for(unsigned i = 0; i &lt; 6; i++)
+    glTexImage2D(GL_TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, GL_DEPTH_COMPONENT,
+                 SHADOW_W, SHADOW_H, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+glTexParameteri(GL_TEXTURE_CUBE_MAP, GL_TEXTURE_WRAP_R, GL_CLAMP_TO_EDGE);</code></pre>
+
+      <h2>Geometry Shader for 6 Faces in One Pass</h2>
+      <pre><code><span class="cm">// Geometry shader emits one triangle per face of the cubemap</span>
+layout(triangles) in;
+layout(triangle_strip, max_vertices=18) out;
+uniform mat4 shadowMatrices[6];  <span class="cm">// one perspective matrix per face</span>
+out vec4 FragPos;
+
+void main() {
+    for(int face = 0; face &lt; 6; face++) {
+        gl_Layer = face;  <span class="cm">// target cubemap face</span>
+        for(int i = 0; i &lt; 3; i++) {
+            FragPos = gl_in[i].gl_Position;
+            gl_Position = shadowMatrices[face] * FragPos;
+            EmitVertex();
+        }
+        EndPrimitive();
+    }
+}</code></pre>
+
+      <h2>Sampling Point Shadow in Fragment Shader</h2>
+      <pre><code>uniform samplerCube depthMap;
+uniform float far_plane;
+
+float PointShadow(vec3 fragPos) {
+    vec3 fragToLight = fragPos - lightPos;
+    float closestDepth = texture(depthMap, fragToLight).r * far_plane;
+    float currentDepth = length(fragToLight);
+    float bias = 0.05;
+    return (currentDepth - bias) > closestDepth ? 1.0 : 0.0;
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════════ NORMAL MAPPING ═══════════════════ -->
+    <section class="chapter" id="ch-normalmapping">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Advanced Lighting</span>
+        <h1 class="chapter-title">Normal Mapping</h1>
+        <p class="chapter-desc">Fake surface detail by storing per-texel normals in a texture, creating the illusion of bumps without extra geometry.</p>
+      </div>
+
+      <h2>The Idea</h2>
+      <p>Instead of computing lighting from per-vertex normals (smooth surface), sample a <strong>normal map</strong> texture each fragment. The RGB values encode XYZ normal directions, giving the illusion of complex surface detail.</p>
+
+      <h2>Normal Map Encoding</h2>
+      <p>Normals are in range [-1, 1] but textures store [0, 1]. Conversion:</p>
+      <pre><code><span class="cm">// Decode in fragment shader:</span>
+vec3 normal = texture(normalMap, TexCoords).rgb;
+normal = normalize(normal * 2.0 - 1.0);  <span class="cm">// [0,1] → [-1,1]</span></code></pre>
+      <p>Normal maps are typically in <strong>tangent space</strong> — relative to the surface orientation. The characteristic blue-purple look is Z = ~1.0 (pointing straight out).</p>
+
+      <h2>Tangent Space & TBN Matrix</h2>
+      <p>To use a tangent-space normal map, transform the light and view vectors to tangent space using the <strong>TBN matrix</strong> (Tangent, Bitangent, Normal):</p>
+      <pre><code><span class="cm">// Compute in C++ for each triangle:</span>
+glm::vec3 edge1 = pos2 - pos1, edge2 = pos3 - pos1;
+glm::vec2 dUV1  = uv2 - uv1,   dUV2  = uv3 - uv1;
+float f = 1.0f / (dUV1.x*dUV2.y - dUV2.x*dUV1.y);
+glm::vec3 tangent = f * (dUV2.y*edge1 - dUV1.y*edge2);
+
+<span class="cm">// In vertex shader:</span>
+vec3 T = normalize(mat3(model) * aTangent);
+vec3 N = normalize(mat3(transpose(inverse(model))) * aNormal);
+T = normalize(T - dot(T, N) * N);  <span class="cm">// re-orthogonalize</span>
+vec3 B = cross(N, T);
+mat3 TBN = transpose(mat3(T, B, N));  <span class="cm">// world→tangent space</span></code></pre>
+      <pre><code><span class="cm">// Transform light vectors to tangent space (do lighting in tangent space):</span>
+TangentLightPos = TBN * lightPos;
+TangentViewPos  = TBN * viewPos;
+TangentFragPos  = TBN * FragPos;</code></pre>
+    </section>
+
+    <!-- ═══════════════════ PARALLAX MAPPING ═══════════════════ -->
+    <section class="chapter" id="ch-parallax">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Advanced Lighting</span>
+        <h1 class="chapter-title">Parallax Mapping</h1>
+        <p class="chapter-desc">Offset texture coordinates based on a height map to simulate depth — stronger illusion than normal mapping alone.</p>
+      </div>
+
+      <h2>The Concept</h2>
+      <p>Normal mapping changes the <em>lighting normal</em> but the texture coordinates stay flat. Parallax mapping shifts the UVs based on view angle and a height map, so the texture appears to recede into the surface.</p>
+
+      <h2>Basic Parallax Mapping</h2>
+      <pre><code><span class="cm">// Fragment shader — tangent-space view direction needed</span>
+vec2 ParallaxMapping(vec2 texCoords, vec3 viewDir) {
+    float height = texture(depthMap, texCoords).r;
+    vec2 p = viewDir.xy / viewDir.z * (height * heightScale);
+    return texCoords - p;  <span class="cm">// shift UVs</span>
+}
+vec2 texCoords = ParallaxMapping(TexCoords, TangentViewDir);</code></pre>
+
+      <h2>Steep Parallax Mapping</h2>
+      <p>Improves on basic by stepping through the height field in layers:</p>
+      <pre><code>vec2 SteepParallax(vec2 uv, vec3 viewDir) {
+    float numLayers = mix(32.0, 8.0, abs(dot(vec3(0,0,1), viewDir)));
+    float layerDepth = 1.0 / numLayers;
+    float curDepth = 0.0;
+    vec2 P = viewDir.xy / viewDir.z * heightScale;
+    vec2 delta = P / numLayers;
+    vec2 curUV = uv;
+    float depthVal = texture(depthMap, curUV).r;
+    while(curDepth &lt; depthVal) {
+        curUV -= delta;
+        depthVal = texture(depthMap, curUV).r;
+        curDepth += layerDepth;
+    }
+    return curUV;
+}</code></pre>
+
+      <h2>Parallax Occlusion Mapping (POM)</h2>
+      <p>Interpolates between the last two layers for smoother results — highest quality parallax technique, used in modern games:</p>
+      <pre><code><span class="cm">// After Steep Parallax, interpolate between last two hit layers</span>
+vec2 prevUV = curUV + delta;
+float afterDepth  = depthVal - curDepth;
+float beforeDepth = texture(depthMap, prevUV).r - curDepth + layerDepth;
+float weight = afterDepth / (afterDepth - beforeDepth);
+return mix(curUV, prevUV, weight);</code></pre>
+    </section>
+
+    <!-- ═══════════════════ HDR ═══════════════════ -->
+    <section class="chapter" id="ch-hdr">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Advanced Lighting</span>
+        <h1 class="chapter-title">HDR — High Dynamic Range</h1>
+        <p class="chapter-desc">Render to a floating-point framebuffer to preserve very bright values, then tone-map to LDR for display.</p>
+      </div>
+
+      <h2>The Problem</h2>
+      <p>Standard framebuffers clamp color values to [0, 1]. Bright lights saturate — all detail above 1.0 is lost (everything looks washed out). HDR rendering keeps the full range in a float buffer, then maps it to display range.</p>
+
+      <h2>HDR Framebuffer</h2>
+      <pre><code><span class="cm">// Use GL_RGB16F or GL_RGBA16F for floating-point color</span>
+glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, W, H, 0, GL_RGB, GL_FLOAT, NULL);</code></pre>
+
+      <h2>Tone Mapping</h2>
+      <p>Convert HDR color values to displayable LDR [0,1] range:</p>
+      <pre><code><span class="cm">// Reinhard — simple, preserves detail in bright areas</span>
+vec3 mapped = hdrColor / (hdrColor + vec3(1.0));
+
+<span class="cm">// Exposure tone mapping — control how bright "normal" is</span>
+vec3 mapped = vec3(1.0) - exp(-hdrColor * exposure);
+
+<span class="cm">// ACES filmic — cinematic look, used in Unreal Engine</span>
+vec3 ACESFilmic(vec3 x) {
+    float a=2.51, b=0.03, c=2.43, d=0.59, e=0.14;
+    return clamp((x*(a*x+b))/(x*(c*x+d)+e), 0.0, 1.0);
+}</code></pre>
+
+      <h2>Full HDR Post-Process Pass</h2>
+      <pre><code><span class="cm">// Fragment shader on screen quad:</span>
+uniform sampler2D hdrBuffer;
+uniform float exposure;
+void main() {
+    vec3 hdrColor = texture(hdrBuffer, TexCoords).rgb;
+    vec3 mapped = vec3(1.0) - exp(-hdrColor * exposure);
+    mapped = pow(mapped, vec3(1.0/2.2));  <span class="cm">// gamma correction</span>
+    FragColor = vec4(mapped, 1.0);
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════════ BLOOM ═══════════════════ -->
+    <section class="chapter" id="ch-bloom">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Advanced Lighting</span>
+        <h1 class="chapter-title">Bloom</h1>
+        <p class="chapter-desc">Extract bright regions, blur them, and add them back to the scene — simulating light scattering around bright sources.</p>
+      </div>
+
+      <h2>Pipeline</h2>
+      <ol>
+        <li>Render scene to an HDR FBO with <strong>two color attachments</strong> (normal + bright)</li>
+        <li><strong>Extract</strong> pixels above a brightness threshold into the bright attachment</li>
+        <li><strong>Gaussian blur</strong> the bright texture (ping-pong between two FBOs)</li>
+        <li><strong>Add</strong> blurred bright texture to the normal scene in the final pass</li>
+      </ol>
+
+      <h2>Two Color Attachments (MRT)</h2>
+      <pre><code><span class="cm">// Fragment shader — write to both attachments</span>
+layout (location = 0) out vec4 FragColor;
+layout (location = 1) out vec4 BrightColor;
+
+void main() {
+    <span class="cm">// ... lighting ...</span>
+    FragColor = vec4(result, 1.0);
+    float brightness = dot(result, vec3(0.2126, 0.7152, 0.0722)); <span class="cm">// luminance</span>
+    BrightColor = brightness > 1.0 ? vec4(result, 1.0) : vec4(0,0,0,1);
+}
+
+<span class="cm">// C++: attach both textures to FBO</span>
+unsigned int attachments[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+glDrawBuffers(2, attachments);</code></pre>
+
+      <h2>Gaussian Blur (Ping-Pong)</h2>
+      <pre><code><span class="cm">// Two-pass separable Gaussian blur</span>
+bool horizontal = true;
+for(int i = 0; i &lt; 10; i++) {  <span class="cm">// more passes = more blur</span>
+    glBindFramebuffer(GL_FRAMEBUFFER, pingpongFBO[horizontal]);
+    shader.setBool("horizontal", horizontal);
+    glBindTexture(GL_TEXTURE_2D, i == 0 ? brightTex : pingpongBuffer[!horizontal]);
+    renderQuad();
+    horizontal = !horizontal;
+}
+
+<span class="cm">// Blur kernel fragment shader:</span>
+float weight[5] = float[](0.2270270270, 0.1945945946, 0.1216216216, 0.0540540541, 0.0162162162);
+vec2 tex_offset = 1.0 / textureSize(image, 0);
+vec3 result = texture(image, TexCoords).rgb * weight[0];
+for(int i = 1; i &lt; 5; i++) {
+    vec2 offset = horizontal ? vec2(tex_offset.x*i, 0) : vec2(0, tex_offset.y*i);
+    result += texture(image, TexCoords + offset).rgb * weight[i];
+    result += texture(image, TexCoords - offset).rgb * weight[i];
+}</code></pre>
+
+      <h2>Final Combine Pass</h2>
+      <pre><code>vec3 hdrColor  = texture(scene,   TexCoords).rgb;
+vec3 bloomBlur = texture(blurred, TexCoords).rgb;
+vec3 result = hdrColor + bloomBlur;                     <span class="cm">// additive blend</span>
+result = vec3(1.0) - exp(-result * exposure);           <span class="cm">// tone map</span>
+result = pow(result, vec3(1.0/2.2));                    <span class="cm">// gamma</span></code></pre>
+    </section>
+
+    <!-- ═══════════════════ DEFERRED SHADING ═══════════════════ -->
+    <section class="chapter" id="ch-deferred">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Advanced Lighting</span>
+        <h1 class="chapter-title">Deferred Shading</h1>
+        <p class="chapter-desc">Separate geometry and lighting into two passes using a G-buffer — makes many lights cheap regardless of scene complexity.</p>
+      </div>
+
+      <h2>Problem with Forward Rendering</h2>
+      <p>In forward rendering, every fragment runs the full lighting shader (N lights × M fragments). With many lights and complex scenes, most work is wasted on fragments that will be overwritten by depth testing.</p>
+
+      <h2>Deferred Shading Passes</h2>
+      <ol>
+        <li><strong>Geometry Pass (G-buffer)</strong>: Render scene geometry into multiple textures storing position, normal, albedo/specular</li>
+        <li><strong>Lighting Pass</strong>: Render a full-screen quad. For each screen pixel, read G-buffer and compute all light contributions</li>
+      </ol>
+
+      <h2>G-Buffer Setup</h2>
+      <pre><code><span class="cm">// Three textures: Position (RGB16F), Normal (RGB16F), Albedo+Specular (RGBA8)</span>
+unsigned int gBuffer, gPosition, gNormal, gAlbedoSpec;
+glGenFramebuffers(1, &gBuffer);
+glBindFramebuffer(GL_FRAMEBUFFER, gBuffer);
+
+<span class="cm">// Position</span>
+glGenTextures(1, &gPosition);
+glBindTexture(GL_TEXTURE_2D, gPosition);
+glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA16F, W, H, 0, GL_RGBA, GL_FLOAT, NULL);
+glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, gPosition, 0);
+
+<span class="cm">// Normal, AlbedoSpec follow the same pattern (attachments 1, 2)</span>
+
+unsigned int attachments[3] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1, GL_COLOR_ATTACHMENT2 };
+glDrawBuffers(3, attachments);</code></pre>
+
+      <h2>G-Buffer Fragment Shader</h2>
+      <pre><code>layout (location = 0) out vec3 gPosition;
+layout (location = 1) out vec3 gNormal;
+layout (location = 2) out vec4 gAlbedoSpec;
+
+void main() {
+    gPosition   = FragPos;
+    gNormal     = normalize(Normal);
+    gAlbedoSpec.rgb = texture(diffuseTex,  TexCoords).rgb;
+    gAlbedoSpec.a   = texture(specularTex, TexCoords).r;
+}</code></pre>
+
+      <h2>Lighting Pass Fragment Shader</h2>
+      <pre><code>uniform sampler2D gPosition, gNormal, gAlbedoSpec;
+void main() {
+    vec3  FragPos = texture(gPosition,   TexCoords).rgb;
+    vec3  Normal  = texture(gNormal,     TexCoords).rgb;
+    vec3  Albedo  = texture(gAlbedoSpec, TexCoords).rgb;
+    float Spec    = texture(gAlbedoSpec, TexCoords).a;
+    <span class="cm">// Standard Blinn-Phong for each light using G-buffer data</span>
+}</code></pre>
+
+      <h2>Deferred vs Forward</h2>
+      <table>
+        <tr><th></th><th>Forward</th><th>Deferred</th></tr>
+        <tr><td>Lighting cost</td><td>N lights × M fragments</td><td>N lights × screen pixels</td></tr>
+        <tr><td>Many lights</td><td>❌ Expensive</td><td>✅ Scales well</td></tr>
+        <tr><td>Transparency</td><td>✅ Easy</td><td>❌ Difficult</td></tr>
+        <tr><td>MSAA</td><td>✅ Easy</td><td>❌ Complex</td></tr>
+        <tr><td>Memory</td><td>Low</td><td>Higher (G-buffer)</td></tr>
+      </table>
+    </section>
+
+    <!-- ═══════════════════ SSAO ═══════════════════ -->
+    <section class="chapter" id="ch-ssao">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-lighting">Advanced Lighting</span>
+        <h1 class="chapter-title">SSAO</h1>
+        <p class="chapter-desc">Screen Space Ambient Occlusion — darkens crevices and contact areas to simulate blocked ambient light.</p>
+      </div>
+
+      <h2>The Idea</h2>
+      <p>Sample the depth buffer in a hemisphere around each fragment. Count how many samples are occluded (behind geometry). More occlusion = darker ambient contribution.</p>
+
+      <h2>Pipeline</h2>
+      <ol>
+        <li>G-buffer pass (position + normal in view space)</li>
+        <li>SSAO pass: sample hemisphere, compare depths → occlusion factor</li>
+        <li>Blur pass: remove noise from random sampling</li>
+        <li>Lighting pass: multiply ambient by (1 - occlusion)</li>
+      </ol>
+
+      <h2>SSAO Kernel Generation (C++)</h2>
+      <pre><code><span class="cm">// Generate random samples in a hemisphere</span>
+std::uniform_real_distribution&lt;float&gt; rnd(0.0f, 1.0f);
+std::default_random_engine gen;
+std::vector&lt;glm::vec3&gt; ssaoKernel;
+for(unsigned i = 0; i &lt; 64; i++) {
+    glm::vec3 sample(rnd(gen)*2-1, rnd(gen)*2-1, rnd(gen));
+    sample = glm::normalize(sample) * rnd(gen);
+    float scale = (float)i/64.0f;
+    scale = glm::mix(0.1f, 1.0f, scale*scale);  <span class="cm">// cluster samples near origin</span>
+    ssaoKernel.push_back(sample * scale);
+}</code></pre>
+
+      <h2>SSAO Fragment Shader</h2>
+      <pre><code>float occlusion = 0.0;
+for(int i = 0; i &lt; 64; i++) {
+    vec3 samplePos = TBN * samples[i];           <span class="cm">// to view space</span>
+    samplePos = fragPos + samplePos * radius;
+
+    vec4 offset = projection * vec4(samplePos, 1.0);
+    offset.xyz /= offset.w;
+    offset.xyz  = offset.xyz * 0.5 + 0.5;       <span class="cm">// NDC → [0,1]</span>
+
+    float sampleDepth = texture(gPosition, offset.xy).z;
+    float rangeCheck  = smoothstep(0.0, 1.0, radius / abs(fragPos.z - sampleDepth));
+    occlusion += (sampleDepth >= samplePos.z + bias ? 1.0 : 0.0) * rangeCheck;
+}
+occlusion = 1.0 - (occlusion / 64.0);</code></pre>
+    </section>
+
+    <!-- ═══════════════════ PBR THEORY ═══════════════════ -->
+    <section class="chapter" id="ch-pbrtheory">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-pbr">PBR</span>
+        <h1 class="chapter-title">PBR Theory</h1>
+        <p class="chapter-desc">Physically Based Rendering — a set of techniques that simulate light based on actual physics, using the Cook-Torrance BRDF.</p>
+      </div>
+
+      <h2>Core Principles</h2>
+      <ul>
+        <li><strong>Energy Conservation</strong>: A surface cannot reflect more light than it receives. Diffuse + specular ≤ incoming light.</li>
+        <li><strong>Microfacet Theory</strong>: Surfaces are modeled as many tiny perfect mirrors (microfacets). Roughness controls how aligned they are.</li>
+        <li><strong>Metallic Workflow</strong>: One albedo texture + roughness + metallic maps describe most real materials.</li>
+      </ul>
+
+      <h2>PBR Textures</h2>
+      <table>
+        <tr><th>Map</th><th>Channels</th><th>Description</th></tr>
+        <tr><td><strong>Albedo</strong></td><td>RGB</td><td>Base color (no lighting baked in). sRGB encoded.</td></tr>
+        <tr><td><strong>Normal</strong></td><td>RGB</td><td>Tangent-space normals for surface detail.</td></tr>
+        <tr><td><strong>Metallic</strong></td><td>R</td><td>0 = dielectric, 1 = metal. Controls F0.</td></tr>
+        <tr><td><strong>Roughness</strong></td><td>R</td><td>0 = smooth mirror, 1 = fully rough/diffuse.</td></tr>
+        <tr><td><strong>AO</strong></td><td>R</td><td>Baked ambient occlusion.</td></tr>
+      </table>
+
+      <h2>Cook-Torrance BRDF</h2>
+      <p>The rendering equation for a single light:</p>
+      <pre><code>Lo = (kD * albedo/PI + kS * DFG/(4*dot(N,L)*dot(N,V))) * radiance * dot(N,L)
+<span class="cm">// Where:
+// kD = diffuse contribution (1 - kS) * (1 - metallic)
+// kS = specular Fresnel term F
+// D  = Normal Distribution Function (GGX)
+// F  = Fresnel (Schlick approximation)
+// G  = Geometry/Shadowing (Smith GGX)</span></code></pre>
+
+      <h2>Key BRDF Functions</h2>
+      <pre><code><span class="cm">// Normal Distribution Function (GGX/Trowbridge-Reitz)</span>
+float D_GGX(vec3 N, vec3 H, float roughness) {
+    float a = roughness * roughness;
+    float a2 = a * a;
+    float NdotH = max(dot(N, H), 0.0);
+    float denom = (NdotH*NdotH*(a2-1.0)+1.0);
+    return a2 / (PI * denom * denom);
+}
+
+<span class="cm">// Fresnel (Schlick approximation)</span>
+vec3 F_Schlick(float cosTheta, vec3 F0) {
+    return F0 + (1.0 - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+}
+
+<span class="cm">// Geometry function (Smith's method with Schlick-GGX)</span>
+float G_SchlickGGX(float NdotV, float roughness) {
+    float r = roughness + 1.0;
+    float k = (r*r) / 8.0;
+    return NdotV / (NdotV * (1.0-k) + k);
+}
+float G_Smith(vec3 N, vec3 V, vec3 L, float roughness) {
+    return G_SchlickGGX(max(dot(N,V),0.0), roughness) *
+           G_SchlickGGX(max(dot(N,L),0.0), roughness);
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════════ PBR LIGHTING ═══════════════════ -->
+    <section class="chapter" id="ch-pbrlighting">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-pbr">PBR</span>
+        <h1 class="chapter-title">PBR Lighting</h1>
+        <p class="chapter-desc">Implementing the Cook-Torrance BRDF in a fragment shader with point lights.</p>
+      </div>
+
+      <h2>PBR Fragment Shader</h2>
+      <pre><code>uniform sampler2D albedoMap, normalMap, metallicMap, roughnessMap, aoMap;
+
+void main() {
+    vec3 albedo    = pow(texture(albedoMap,    TexCoords).rgb, vec3(2.2));  <span class="cm">// sRGB→linear</span>
+    float metallic  = texture(metallicMap,  TexCoords).r;
+    float roughness = texture(roughnessMap, TexCoords).r;
+    float ao        = texture(aoMap,        TexCoords).r;
+    vec3 N = getNormalFromMap();     <span class="cm">// from normal map in world space</span>
+    vec3 V = normalize(camPos - WorldPos);
+
+    <span class="cm">// F0: base reflectivity. Dielectrics use 0.04, metals use albedo</span>
+    vec3 F0 = mix(vec3(0.04), albedo, metallic);
+
+    vec3 Lo = vec3(0.0);
+    for(int i = 0; i &lt; NR_LIGHTS; i++) {
+        vec3 L = normalize(lightPositions[i] - WorldPos);
+        vec3 H = normalize(V + L);
+        float dist = length(lightPositions[i] - WorldPos);
+        float attenuation = 1.0 / (dist * dist);   <span class="cm">// physical inverse-square</span>
+        vec3 radiance = lightColors[i] * attenuation;
+
+        float NDF = D_GGX(N, H, roughness);
+        float G   = G_Smith(N, V, L, roughness);
+        vec3  F   = F_Schlick(max(dot(H, V), 0.0), F0);
+
+        vec3 kS = F;
+        vec3 kD = (vec3(1.0) - kS) * (1.0 - metallic);
+
+        float denom = 4.0 * max(dot(N,V),0.0) * max(dot(N,L),0.0) + 0.0001;
+        vec3 specular = (NDF * G * F) / denom;
+
+        Lo += (kD * albedo / PI + specular) * radiance * max(dot(N,L), 0.0);
+    }
+
+    vec3 ambient = vec3(0.03) * albedo * ao;
+    vec3 color = ambient + Lo;
+    color = color / (color + vec3(1.0));  <span class="cm">// Reinhard tone map</span>
+    color = pow(color, vec3(1.0/2.2));    <span class="cm">// gamma correct</span>
+    FragColor = vec4(color, 1.0);
+}</code></pre>
+    </section>
+
+    <!-- ═══════════════════ IBL DIFFUSE ═══════════════════ -->
+    <section class="chapter" id="ch-ibl">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-pbr">PBR</span>
+        <h1 class="chapter-title">IBL — Diffuse Irradiance</h1>
+        <p class="chapter-desc">Image-Based Lighting uses an environment cubemap as a large area light source, providing realistic ambient diffuse illumination.</p>
+      </div>
+
+      <h2>What Is IBL?</h2>
+      <p>Instead of a fixed ambient color, IBL samples a pre-processed environment cubemap to get real-world ambient lighting from all directions. This makes surfaces appear grounded in their environment.</p>
+
+      <h2>Environment Map to Irradiance Map</h2>
+      <p>The <strong>irradiance map</strong> is a pre-computed cubemap where each texel contains the integral of all incoming light from that direction's hemisphere — the diffuse component of IBL.</p>
+      <pre><code><span class="cm">// Convolve equirectangular HDR env map → irradiance cubemap</span>
+<span class="cm">// This is done offline (once), rendered to a small cubemap (e.g. 32×32)</span>
+
+<span class="cm">// Convolution fragment shader:</span>
+vec3 irradiance = vec3(0.0);
+vec3 N = normalize(localPos);
+vec3 up = vec3(0.0, 1.0, 0.0);
+vec3 right = normalize(cross(up, N));
+up = normalize(cross(N, right));
+
+float sampleDelta = 0.025;
+float nrSamples = 0.0;
+for(float phi = 0.0; phi &lt; 2.0*PI; phi += sampleDelta)
+    for(float theta = 0.0; theta &lt; 0.5*PI; theta += sampleDelta) {
+        vec3 tangentSample = vec3(sin(theta)*cos(phi), sin(theta)*sin(phi), cos(theta));
+        vec3 sampleVec = tangentSample.x*right + tangentSample.y*up + tangentSample.z*N;
+        irradiance += texture(environmentMap, sampleVec).rgb * cos(theta) * sin(theta);
+        nrSamples++;
+    }
+irradiance = PI * irradiance * (1.0/float(nrSamples));</code></pre>
+
+      <h2>Using Irradiance in PBR Shader</h2>
+      <pre><code>uniform samplerCube irradianceMap;
+
+<span class="cm">// Replace fixed ambient with IBL diffuse:</span>
+vec3 kS = F_Schlick(max(dot(N, V), 0.0), F0);
+vec3 kD = (1.0 - kS) * (1.0 - metallic);
+vec3 irradiance = texture(irradianceMap, N).rgb;
+vec3 diffuse    = irradiance * albedo;
+vec3 ambient    = kD * diffuse * ao;</code></pre>
+    </section>
+
+    <!-- ═══════════════════ SPECULAR IBL ═══════════════════ -->
+    <section class="chapter" id="ch-specularibl">
+      <div class="chapter-hero">
+        <span class="chapter-tag tag-pbr">PBR</span>
+        <h1 class="chapter-title">Specular IBL</h1>
+        <p class="chapter-desc">Pre-filtered environment maps and a BRDF LUT enable efficient specular IBL via the split-sum approximation.</p>
+      </div>
+
+      <h2>The Split-Sum Approximation</h2>
+      <p>The specular integral is split into two parts that can each be pre-computed:</p>
+      <pre><code><span class="cm">// Specular IBL = prefiltered_env_map × BRDF_LUT</span>
+vec3 specular = prefilteredColor * (F * brdf.x + brdf.y);</code></pre>
+
+      <h2>Part 1 — Pre-filtered Environment Map</h2>
+      <p>A series of cubemaps at different roughness levels (stored in mip levels). Each level is convolved with the specular lobe for that roughness.</p>
+      <pre><code><span class="cm">// Sample based on reflection vector + roughness mip level</span>
+vec3 R = reflect(-V, N);
+float mipLevel = roughness * MAX_REFLECTION_LOD;  <span class="cm">// e.g., MAX_REFLECTION_LOD = 4.0</span>
+vec3 prefilteredColor = textureLod(prefilterMap, R, mipLevel).rgb;</code></pre>
+
+      <h2>Part 2 — BRDF Integration Lookup Table (LUT)</h2>
+      <p>A 2D texture (NdotV × roughness) precomputing the scale and bias of the Fresnel term. Generated once offline.</p>
+      <pre><code><span class="cm">// Sample BRDF LUT:</span>
+vec2 brdf = texture(brdfLUT, vec2(max(dot(N,V), 0.0), roughness)).rg;</code></pre>
+
+      <h2>Full Specular IBL in PBR Shader</h2>
+      <pre><code>vec3 F  = F_Schlick_roughness(max(dot(N, V), 0.0), F0, roughness);
+vec3 kS = F;
+vec3 kD = (1.0 - kS) * (1.0 - metallic);
+
+<span class="cm">// Diffuse IBL</span>
+vec3 irradiance = texture(irradianceMap, N).rgb;
+vec3 diffuse = irradiance * albedo;
+
+<span class="cm">// Specular IBL</span>
+vec3 R = reflect(-V, N);
+vec3 prefilteredColor = textureLod(prefilterMap, R, roughness * MAX_LOD).rgb;
+vec2 brdf = texture(brdfLUT, vec2(max(dot(N,V),0.0), roughness)).rg;
+vec3 specular = prefilteredColor * (F * brdf.x + brdf.y);
+
+vec3 ambient = (kD * diffuse + specular) * ao;</code></pre>
+
+      <div class="notice notice-success"><span class="notice-icon">✅</span><span>The irradiance map, pre-filtered environment map, and BRDF LUT are all computed once (offline or at startup) and stored as GPU textures. They're cheap to sample at runtime.</span></div>
+    </section>
+
+  </div><!-- content-wrap -->
+</div><!-- main -->
+
+<script>
+const chapters = {
+  'intro': { title: 'Introduction', breadcrumb: 'Introduction' },
+  'window': { title: 'Creating a Window', breadcrumb: 'Window Setup' },
+  'triangle': { title: 'Hello Triangle', breadcrumb: 'Hello Triangle' },
+  'shaders': { title: 'Shaders & GLSL', breadcrumb: 'Shaders' },
+  'textures': { title: 'Textures', breadcrumb: 'Textures' },
+  'transforms': { title: 'Transformations', breadcrumb: 'Transformations' },
+  'coords': { title: 'Coordinate Systems', breadcrumb: 'Coordinates' },
+  'camera': { title: 'Camera', breadcrumb: 'Camera' },
+  'lighting': { title: 'Basic Lighting', breadcrumb: 'Lighting' },
+  'materials': { title: 'Materials', breadcrumb: 'Materials' },
+  'lightmaps': { title: 'Lighting Maps', breadcrumb: 'Lighting Maps' },
+  'casters': { title: 'Light Casters', breadcrumb: 'Light Casters' },
+  'multilights': { title: 'Multiple Lights', breadcrumb: 'Multiple Lights' },
+  'models': { title: 'Model Loading', breadcrumb: 'Model Loading' },
+  'depth': { title: 'Depth Testing', breadcrumb: 'Depth Testing' },
+  'stencil': { title: 'Stencil Testing', breadcrumb: 'Stencil Testing' },
+  'blending': { title: 'Blending', breadcrumb: 'Blending' },
+  'culling': { title: 'Face Culling', breadcrumb: 'Face Culling' },
+  'framebuffers': { title: 'Framebuffers', breadcrumb: 'Framebuffers' },
+  'cubemaps': { title: 'Cubemaps', breadcrumb: 'Cubemaps' },
+  'advdata': { title: 'Advanced Data', breadcrumb: 'Advanced Data' },
+  'advglsl': { title: 'Advanced GLSL', breadcrumb: 'Advanced GLSL' },
+  'geomshader': { title: 'Geometry Shader', breadcrumb: 'Geometry Shader' },
+  'instancing': { title: 'Instancing', breadcrumb: 'Instancing' },
+  'antialiasing': { title: 'Anti-Aliasing', breadcrumb: 'Anti-Aliasing' },
+  'advlighting': { title: 'Advanced Lighting', breadcrumb: 'Adv. Lighting' },
+  'gamma': { title: 'Gamma Correction', breadcrumb: 'Gamma Correction' },
+  'shadowmap': { title: 'Shadow Mapping', breadcrumb: 'Shadow Mapping' },
+  'pointshadows': { title: 'Point Shadows', breadcrumb: 'Point Shadows' },
+  'normalmapping': { title: 'Normal Mapping', breadcrumb: 'Normal Mapping' },
+  'parallax': { title: 'Parallax Mapping', breadcrumb: 'Parallax Mapping' },
+  'hdr': { title: 'HDR', breadcrumb: 'HDR' },
+  'bloom': { title: 'Bloom', breadcrumb: 'Bloom' },
+  'deferred': { title: 'Deferred Shading', breadcrumb: 'Deferred Shading' },
+  'ssao': { title: 'SSAO', breadcrumb: 'SSAO' },
+  'pbrtheory': { title: 'PBR Theory', breadcrumb: 'PBR Theory' },
+  'pbrlighting': { title: 'PBR Lighting', breadcrumb: 'PBR Lighting' },
+  'ibl': { title: 'IBL — Diffuse Irradiance', breadcrumb: 'IBL Diffuse' },
+  'specularibl': { title: 'Specular IBL', breadcrumb: 'Specular IBL' },
+  'cheatsheet': { title: 'Cheat Sheet', breadcrumb: 'Cheat Sheet' }
+};
+
+const order = Object.keys(chapters);
+let current = 'intro';
+
+function showChapter(id) {
+  document.querySelectorAll('.chapter').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  const ch = document.getElementById('ch-' + id);
+  if(ch) ch.classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if(n.getAttribute('onclick')?.includes("'" + id + "'")) n.classList.add('active');
+  });
+
+  document.getElementById('breadcrumb-current').textContent = chapters[id]?.breadcrumb || id;
+  current = id;
+  updateProgress();
+  document.getElementById('main').scrollTo(0, 0);
+  return false;
+}
+
+function updateProgress() {
+  const bar = document.getElementById('progress-bar');
+  const idx = order.indexOf(current);
+  bar.innerHTML = order.map((id, i) => {
+    let cls = i < idx ? 'done' : i === idx ? 'current' : '';
+    return `<div class="progress-dot ${cls}" onclick="showChapter('${id}')" title="${chapters[id].title}"></div>`;
+  }).join('');
+}
+
+function handleSearch(q) {
+  q = q.toLowerCase().trim();
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const text = item.textContent.toLowerCase();
+    item.style.display = (!q || text.includes(q)) ? '' : 'none';
+  });
+  document.querySelectorAll('.nav-section-label').forEach(label => {
+    label.style.display = q ? 'none' : '';
+  });
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  const idx = order.indexOf(current);
+  if(e.key === 'ArrowRight' && idx < order.length - 1) showChapter(order[idx + 1]);
+  if(e.key === 'ArrowLeft'  && idx > 0)                showChapter(order[idx - 1]);
+});
+
+updateProgress();
+</script>
+</body>
+</html>
